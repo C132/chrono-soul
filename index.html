@@ -498,6 +498,50 @@ html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!impo
 html.calm body.folding #world{animation:none}
 #motionBtn[hidden]{display:none}
 #motionBtn[aria-pressed="true"]{border-color:var(--gold);color:#fff3cf;background:rgba(212,175,55,.14)}
+
+/* ---------- wording switch + plain-terms explainer ---------- */
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.16);border-radius:9px;overflow:hidden;background:rgba(255,255,255,.03)}
+.seg button{padding:8px 12px;font:600 12.5px/1 var(--fu);letter-spacing:.03em;color:var(--mute);border-radius:0;transition:background .2s,color .2s}
+.seg button+button{border-left:1px solid rgba(255,255,255,.14)}
+.seg button:hover{color:#fff;background:rgba(255,255,255,.07)}
+.seg button[aria-pressed="true"]{color:#fff3cf;background:rgba(212,175,55,.2);box-shadow:inset 0 -2px 0 var(--gold)}
+.seg button:focus-visible{outline-offset:-2px}
+html.plain .inote p::before{content:"How it works · "}
+.beam .seg{margin-left:auto}
+.beam .seg button{padding:6px 11px;font-size:11.5px}
+.btn.ib{padding:8px 10px}
+.btn.ib .ico{width:17px;height:17px}
+#soundBtn[aria-pressed="false"]{color:var(--mute)}
+/* ---------- narration + chapter cards ---------- */
+.voi{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.voi i{width:2.5px;height:4px;background:currentColor;border-radius:1px;opacity:.8}
+#tour.speaking .voi i{animation:vob .7s ease-in-out infinite}
+#tour.speaking .voi i:nth-child(2){animation-delay:.15s}
+#tour.speaking .voi i:nth-child(3){animation-delay:.3s}
+#tour.speaking #voBtn{border-color:rgba(0,240,255,.55);color:#dffcff}
+#voBtn[aria-pressed="false"]{color:var(--dim)}
+#voBtn[aria-pressed="false"] .voi i{height:2px}
+@keyframes vob{50%{height:12px}}
+#chapter{position:fixed;left:0;right:0;top:32%;z-index:76;text-align:center;pointer-events:none;opacity:0;padding:0 16px}
+#chapter::before{content:"";position:absolute;inset:-110px 0;z-index:-1;background:radial-gradient(ellipse 52% 62% at 50% 50%,rgba(6,8,14,.94) 30%,transparent 74%)}
+#chapter small{display:block;font:600 11px var(--fm);letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+#chapter b{font:600 clamp(30px,5.4vw,62px)/1.05 var(--fd);letter-spacing:.05em;color:#fff;text-shadow:0 0 34px rgba(0,240,255,.55),0 0 90px rgba(0,240,255,.35),0 2px 0 rgba(0,0,0,.6)}
+#chapter.on{animation:chap 2.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes chap{0%{opacity:0;transform:translateY(14px) scale(.96)}16%{opacity:1;transform:none}72%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+@media (max-width:820px){#voBtn .vot{display:none}}
+.explain{margin-bottom:16px}
+.explain[hidden]{display:none}
+.explain .ph{margin-bottom:12px;align-items:center}
+.explain .ph .btn{margin-left:auto;padding:6px 11px;font-size:11.5px}
+.explain.shut .ph{margin-bottom:0}
+.explain.shut .ex-grid{display:none}
+.ex-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ex-grid li{padding:11px 12px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.ex-grid li b{display:flex;align-items:baseline;gap:8px;font:600 14.5px/1.25 var(--fd);color:#fff;margin-bottom:5px}
+.ex-grid li b i{font:700 11px var(--fm);font-style:normal;color:var(--gold)}
+.ex-grid li p{font-size:12.5px;line-height:1.5;color:#c3cbdb}
+@media (max-width:1100px){.ex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.ex-grid{grid-template-columns:1fr}.seg button{padding:7px 10px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -508,33 +552,45 @@ html.calm body.folding #world{animation:none}
 <!-- MODULE A · 6D SOUL HEADER: nothing in here re-renders on a fold -->
 <header id="soul" class="soul" aria-label="6D Soul, persistent identity">
   <div class="soul-in">
-    <div class="brand" aria-hidden="true"><b>CHRONO·SOUL</b><small>Phase-Space MMO Architecture</small></div>
+    <div class="brand" aria-hidden="true"><b>CHRONO·SOUL</b><small data-s="brandSub">Phase-Space MMO Architecture</small></div>
     <div class="ident" data-tip="soul:id" tabindex="0">
       <span class="sigil"><svg viewBox="0 0 48 48" aria-hidden="true">
         <polygon class="sg-hex" points="24,3 42.2,13.5 42.2,34.5 24,45 5.8,34.5 5.8,13.5"/>
         <g class="sg-rot"><polygon points="24,9 37,31.5 11,31.5"/><polygon points="24,39 11,16.5 37,16.5"/></g>
         <circle class="sg-core" cx="24" cy="24" r="3.2"/></svg></span>
-      <span class="who"><small>6D Soul</small><b>Vaelen</b><em>Traveler of the Fold</em></span>
+      <span class="who"><small data-s="whoTag">6D Soul</small><b>Vaelen</b><em data-s="whoTitle">Traveler of the Fold</em></span>
     </div>
-    <div class="hstat reson" data-tip="soul:res" tabindex="0"><small>Soul Resonance</small><b>47<span>62% to 48</span></b><div class="rbar"><i></i></div></div>
-    <div class="cur" data-tip="soul:bronze" tabindex="0"><span class="coin bronze" id="coinBronze"></span><span class="hstat"><small>Temporal Bronze</small><b>12,480</b></span></div>
-    <div class="cur" data-tip="soul:echo" tabindex="0"><span class="coin echo" id="coinEcho"></span><span class="hstat"><small>Transmog Echoes</small><b>316</b></span></div>
-    <div class="hstat sess" data-tip="soul:sess" tabindex="0"><small>Unbroken Session</small><b id="sessClock">00:00:00</b><i><span id="foldCount">0</span> folds · 0 logouts</i></div>
-    <div class="hbtns"><button type="button" id="motionBtn" class="btn" aria-pressed="false" hidden data-tt="Your system asks for reduced motion, so folds play in a short, calm form. Switch this on to see the full phase-fold effect."></button>
-    <button type="button" id="introBtn" class="btn" aria-pressed="false"><span id="introIco"></span>Introspection</button></div>
+    <div class="hstat reson" data-tip="soul:res" tabindex="0"><small data-s="hRes">Soul Resonance</small><b>47<span>62% to 48</span></b><div class="rbar"><i></i></div></div>
+    <div class="cur" data-tip="soul:bronze" tabindex="0"><span class="coin bronze" id="coinBronze"></span><span class="hstat"><small data-s="hBronze">Temporal Bronze</small><b>12,480</b></span></div>
+    <div class="cur" data-tip="soul:echo" tabindex="0"><span class="coin echo" id="coinEcho"></span><span class="hstat"><small data-s="hEcho">Transmog Echoes</small><b>316</b></span></div>
+    <div class="hstat sess" data-tip="soul:sess" tabindex="0"><small data-s="hSess">Unbroken Session</small><b id="sessClock">00:00:00</b><i><span id="foldCount">0</span> <span data-s="foldWord">folds</span> · 0 logouts</i></div>
+    <div class="hbtns"><button type="button" id="soundBtn" class="btn ib" aria-pressed="true" aria-label="Sound"></button>
+    <button type="button" id="motionBtn" class="btn" aria-pressed="false" hidden data-stt="motionTT" data-tt="Full motion plays the whole phase-fold. Reduced plays a short, calm version of every fold."></button>
+    <button type="button" id="introBtn" class="btn" aria-pressed="false"><span id="introIco"></span><span data-s="introBtn">Introspection</span></button></div>
   </div>
-  <div class="inote"><div><p>This bar is your 6D Soul. It does not re-render when you fold, because nothing about <em>you</em> changed. Only the place you are projected into did.</p></div></div>
+  <div class="inote"><div><p data-s="noteSoul">This bar is your 6D Soul. It does not re-render when you fold, because nothing about <em>you</em> changed. Only the place you are projected into did.</p></div></div>
   <div class="qchip" id="qchip" hidden><i></i><span id="qchipT"></span></div>
 </header>
 
 <main id="world">
   <div class="beam" aria-live="off">
-    <span class="tag">6D SOUL</span><span class="beam-line"></span><span>projecting into</span>
+    <span class="tag" data-s="beamTag">6D SOUL</span><span class="beam-line"></span><span data-s="beamVerb">projecting into</span>
     <b id="beamVessel">Patch 3.3.5 Vessel</b><span id="beamWhere"></span>
+    <div class="seg" id="viewSeg" role="group" aria-label="Wording"><button type="button" data-view="lore" aria-pressed="true" data-tt="The original setting: souls, vessels and folds.">Chrono-Soul</button><button type="button" data-view="plain" aria-pressed="false" data-tt="The same prototype in everyday MMO terms. No invented names, no jargon.">Plain MMO terms</button></div>
   </div>
 
+  <section class="panel explain" id="explain" hidden aria-label="The idea in plain terms">
+    <div class="ph"><span class="eyebrow">Start here</span><h2>The idea, in plain terms</h2><button type="button" class="btn" id="exToggle" aria-expanded="true">Hide</button></div>
+    <ol class="ex-grid">
+      <li><b><i>1</i>One character, one login</b><p>Your name, friends, guild, mounts, transmog and achievements are the same in every era. That is the top bar, and it never reloads.</p></li>
+      <li><b><i>2</i>Every patch is still live</b><p>1.12, 2.4.3, 3.3.5 and 11.0 each keep their own level cap, talents, stats and rules. Click one to switch. No logout, no character select.</p></li>
+      <li><b><i>3</i>Gear stays in its era</b><p>Full stats in the patch it dropped in. Transmog-only in later patches. Locked in earlier ones, so nobody carries level-80 gear into a level-60 raid.</p></li>
+      <li><b><i>4</i>Queue across eras</b><p>Queue for a 2.4.3 arena while you play in 11.0. When it pops you swap to that era's character, then return to the exact spot you left.</p></li>
+    </ol>
+  </section>
+
   <section class="panel match" id="match" hidden aria-label="Cross-phase match in progress">
-    <div><span class="eyebrow" style="color:var(--gold)">Cross-Phase Match · Possession Active</span><h3 id="mTitle"></h3><p id="mDesc"></p></div>
+    <div><span class="eyebrow" style="color:var(--gold)" data-s="matchEyebrow">Cross-Phase Match · Possession Active</span><h3 id="mTitle"></h3><p id="mDesc"></p></div>
     <div class="m-ros" id="mRos"></div>
     <div class="m-r"><span class="m-clock" id="mClock">00:00</span><button type="button" class="btn gold" id="mLeave"></button></div>
   </section>
@@ -542,7 +598,7 @@ html.calm body.folding #world{animation:none}
   <div class="layout">
     <!-- MODULE B · PHASE-SPACE NAVIGATOR -->
     <section class="panel nav" id="navigator" aria-label="Phase-Space Navigator">
-      <div class="ph"><span class="eyebrow">The 6D Fold Map</span><h2>Phase-Space Navigator</h2><span class="meta">Every era is live. Click a coordinate to fold.</span></div>
+      <div class="ph"><span class="eyebrow" data-s="navEyebrow">The 6D Fold Map</span><h2 data-s="navTitle">Phase-Space Navigator</h2><span class="meta" data-s="navMeta">Every era is live. Click a coordinate to fold.</span></div>
       <div class="graph" id="graph">
         <svg class="g-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path class="g-branch" d="M12.5 60 C 18 76, 24 86, 31 90"/>
@@ -554,12 +610,12 @@ html.calm body.folding #world{animation:none}
           <path class="g-flow" d="M-2 74 C 5 74, 7 60, 12.5 60 S 30 34, 37.5 34 S 55 60, 62.5 60 S 80 34, 87.5 34 S 96 26, 102 20"/>
           <path class="g-arc" id="gArc" pathLength="1" d="M0 0"/>
         </svg>
-        <span class="g-ghost" style="left:33%;top:90%" data-tt="Uncharted branch. Permadeath rules fork from 1.12 as their own coordinate. Not part of this slice.">Ironsoul branch</span>
-        <span class="g-ghost" style="left:58%;top:9%" data-tt="Uncharted branch. Each arena season is its own coordinate off 2.4.3. Not part of this slice.">Season 4 branch</span>
-        <span class="g-ghost" style="left:82%;top:88%" data-tt="Uncharted branch. A seasonal remix forks from 3.3.5. Not part of this slice.">Pale Star remix</span>
+        <span class="g-ghost" style="left:33%;top:90%" data-s="ghost0" data-stt="ghost0tt" data-tt="Uncharted branch. Permadeath rules fork from 1.12 as their own coordinate. Not part of this slice.">Ironsoul branch</span>
+        <span class="g-ghost" style="left:58%;top:9%" data-s="ghost1" data-stt="ghost1tt" data-tt="Uncharted branch. Each arena season is its own coordinate off 2.4.3. Not part of this slice.">Season 4 branch</span>
+        <span class="g-ghost" style="left:82%;top:88%" data-s="ghost2" data-stt="ghost2tt" data-tt="Uncharted branch. A seasonal remix forks from 3.3.5. Not part of this slice.">Pale Star remix</span>
         <div class="marker" id="marker"><i></i></div>
       </div>
-      <div class="inote"><div><p>No expansion was ever replaced. Each patch persists as a coordinate in phase space, and a fold is lateral movement between them. It is not a login to a different game.</p></div></div>
+      <div class="inote"><div><p data-s="noteNav">No expansion was ever replaced. Each patch persists as a coordinate in phase space, and a fold is lateral movement between them. It is not a login to a different game.</p></div></div>
     </section>
 
     <section class="panel era" id="eracard" aria-live="polite">
@@ -567,12 +623,12 @@ html.calm body.folding #world{animation:none}
       <h3 id="ecName"></h3><p class="ec-sub" id="ecSub"></p>
       <p class="ec-blurb" id="ecBlurb"></p>
       <ul class="chips" id="ecRules"></ul>
-      <div class="plog"><span class="eyebrow" style="color:var(--dim)">Phase Log</span><ol id="plog"></ol></div>
+      <div class="plog"><span class="eyebrow" style="color:var(--dim)" data-s="logTitle">Phase Log</span><ol id="plog"></ol></div>
     </section>
 
     <!-- MODULE C · DYNAMIC VESSEL -->
     <section class="panel vessel" id="vessel" aria-label="Current 3D vessel">
-      <div class="ph"><span class="eyebrow">3D Vessel · Era-Native Matter</span><h2 id="vTitle"></h2><span class="meta" id="vSub"></span></div>
+      <div class="ph"><span class="eyebrow" data-s="vesEyebrow">3D Vessel · Era-Native Matter</span><h2 id="vTitle"></h2><span class="meta" id="vSub"></span></div>
       <div class="doll">
         <div class="dcol l">
           <div class="dslot" data-slot="head"><div class="dtile"></div><div class="dtext"></div></div>
@@ -609,44 +665,45 @@ html.calm body.folding #world{animation:none}
         </div>
         <div class="abar-wrap"><div class="abar" id="abar" aria-label="Action bar"></div></div>
       </div>
-      <div class="inote"><div><p>Stats, talents and abilities are never converted between eras. Each vessel is a separate saved body with its own math, so no era can be out-geared from the outside.</p></div></div>
+      <div class="inote"><div><p data-s="noteStats">Stats, talents and abilities are never converted between eras. Each vessel is a separate saved body with its own math, so no era can be out-geared from the outside.</p></div></div>
     </section>
 
     <div class="col-right">
       <!-- MODULE C · PHASE-LOCKED INVENTORY -->
       <section class="panel inv" id="inventory" aria-label="Phase-locked inventory">
-        <div class="ph"><span class="eyebrow">Three-Tier Item Phasing</span><h2>Phase-Locked Inventory</h2></div>
-        <div class="legend"><span class="l1">Era-native</span><span class="l2">Legacy relic</span><span class="l3">Dormant</span><span class="l4">6D Soulbound</span></div>
-        <div class="inote"><div><p>Gear is matter, and matter is local. An axe forged in 3.3.5 cannot exist in 1.12, so it waits in the Era Vault. Carried forward past its own era, it survives only as an appearance.</p></div></div>
-        <div class="sec"><div class="sec-h"><b>Vessel Bag</b><small>matter that exists at this coordinate</small><em id="bagCount"></em></div><div class="grid" id="bag"></div></div>
-        <div class="sec vault"><div class="sec-h"><b>Era Vault</b><small>not yet forged here</small><em id="vaultCount"></em></div><div class="grid" id="vault"></div><p class="vault-note" id="vaultNote" hidden>Nothing lies ahead of you. Everything you own exists at or before this coordinate.</p></div>
-        <div class="sec soulsec"><div class="sec-h"><b>6D Soulbound</b><small>memory, not matter · active in every timeline</small></div><div class="grid" id="soulrow"></div></div>
-        <div class="inote"><div><p>Mounts, tabards, toys and deeds were never matter. They are memories held by the Soul, so they are present at every coordinate at once.</p></div></div>
+        <div class="ph"><span class="eyebrow" data-s="invEyebrow">Three-Tier Item Phasing</span><h2 data-s="invTitle">Phase-Locked Inventory</h2></div>
+        <div class="legend"><span class="l1" data-s="leg1">Era-native</span><span class="l2" data-s="leg2">Legacy relic</span><span class="l3" data-s="leg3">Dormant</span><span class="l4" data-s="leg4">6D Soulbound</span></div>
+        <div class="inote"><div><p data-s="noteInv">Gear is matter, and matter is local. An axe forged in 3.3.5 cannot exist in 1.12, so it waits in the Era Vault. Carried forward past its own era, it survives only as an appearance.</p></div></div>
+        <div class="sec"><div class="sec-h"><b data-s="bagTitle">Vessel Bag</b><small data-s="bagSub">matter that exists at this coordinate</small><em id="bagCount"></em></div><div class="grid" id="bag"></div></div>
+        <div class="sec vault"><div class="sec-h"><b data-s="vaultTitle">Era Vault</b><small data-s="vaultSub">not yet forged here</small><em id="vaultCount"></em></div><div class="grid" id="vault"></div><p class="vault-note" id="vaultNote" data-s="vaultEmpty" hidden>Nothing lies ahead of you. Everything you own exists at or before this coordinate.</p></div>
+        <div class="sec soulsec"><div class="sec-h"><b data-s="soulTitle">6D Soulbound</b><small data-s="soulSub">memory, not matter · active in every timeline</small></div><div class="grid" id="soulrow"></div></div>
+        <div class="inote"><div><p data-s="noteSoulItems">Mounts, tabards, toys and deeds were never matter. They are memories held by the Soul, so they are present at every coordinate at once.</p></div></div>
       </section>
 
       <!-- MODULE D · CROSS-PHASE QUEUE -->
       <section class="panel queue" id="queue" data-status="idle" aria-label="Cross-Phase Queue">
-        <div class="ph"><span class="qdot"></span><h2>Cross-Phase Queue</h2><span class="meta">Quantum superposition</span></div>
+        <div class="ph"><span class="qdot"></span><h2 data-s="qTitle">Cross-Phase Queue</h2><span class="meta" data-s="qMeta">Quantum superposition</span></div>
         <div id="qbody"></div>
-        <div class="inote"><div><p>A Soul can wait in several eras at once. Only a vessel has to be in one place, and a vessel can be suspended and resumed without losing anything.</p></div></div>
+        <div class="inote"><div><p data-s="noteQueue">A Soul can wait in several eras at once. Only a vessel has to be in one place, and a vessel can be suspended and resumed without losing anything.</p></div></div>
       </section>
     </div>
   </div>
-  <p class="fineprint">Concept prototype · eras, items and abilities are fictional stand-ins for any long-running MMO · no engine, no backend, one HTML file</p>
+  <p class="fineprint" data-s="fineprint">Concept prototype · eras, items and abilities are fictional stand-ins for any long-running MMO · no engine, no backend, one HTML file</p>
 </main>
 
 <!-- GUIDED PITCH MODE -->
 <footer class="tour" id="tour" aria-label="Guided Pitch Mode">
   <div class="tour-in">
-    <div class="tour-idle" id="tourIdle"><span class="tg">◈</span><b>Guided Pitch Mode</b><span class="td">Four steps, about ninety seconds. See the whole idea without being told where to click twice.</span><button type="button" class="btn cyan" id="tourStart">Start the tour</button></div>
+    <div class="tour-idle" id="tourIdle"><span class="tg">◈</span><b data-s="tourTitle">Guided Pitch Mode</b><span class="td" data-s="tourDesc">Four narrated steps, about two minutes. See the whole idea without being told where to click twice.</span><button type="button" class="btn cyan" id="tourStart">Start the tour</button></div>
     <div class="tour-live" id="tourLive" hidden>
       <ol class="steps" id="tourSteps"></ol>
       <div class="tour-copy" aria-live="polite"><p id="tourBody"></p></div>
-      <div class="tour-ctl"><button type="button" class="btn" id="tourBack">Back</button><button type="button" class="btn cyan" id="tourNext">Next</button><button type="button" class="btn" id="tourExit" aria-label="Exit tour">✕</button></div>
+      <div class="tour-ctl"><button type="button" class="btn" id="voBtn" aria-pressed="true" data-tt="Narration on or off. Turning it back on repeats the current line."><span class="voi" aria-hidden="true"><i></i><i></i><i></i></span><span class="vot">Narration</span></button><button type="button" class="btn" id="tourBack">Back</button><button type="button" class="btn cyan" id="tourNext">Next</button><button type="button" class="btn" id="tourExit" aria-label="Exit tour">✕</button></div>
     </div>
   </div>
 </footer>
 
+<div id="chapter" aria-hidden="true"></div>
 <div id="fold" aria-hidden="true"></div>
 <div id="fly" aria-hidden="true"></div>
 <div id="toasts"></div>
@@ -660,8 +717,197 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-let fullMotion = !REDUCE.matches || /[?&]motion=full\b/.test(location.search) || store.get('cs-motion') === 'full';
+// Full motion is the default for every viewer. Anyone can switch to the calm version; that choice is remembered.
+let fullMotion = !/[?&]motion=reduced\b/.test(location.search) && (/[?&]motion=full\b/.test(location.search) || store.get('cs-motion') !== 'reduced');
 const calm = () => !fullMotion;
+const viewParam = (/[?&]view=(plain|lore)\b/.exec(location.search) || [])[1];
+let view = viewParam || (store.get('cs-view') === 'plain' ? 'plain' : 'lore');
+
+/* ================= SOUND =================
+   Interface sounds are synthesized here with the Web Audio API, so they need no files.
+   Tour narration (audio/vo/*.mp3) and the music bed (audio/bed.mp3) are optional files:
+   if one is missing the page simply stays quiet there. Nothing plays before the first click. */
+const SND = (() => {
+  const AC = window.AudioContext || window.webkitAudioContext, BASE = 'audio/';
+  const BED_LEVEL = .42, BED_DUCK = .13, XF = 5, ERA_BELL = [147, 165, 139, 196];
+  const clamp = v => Math.max(0, Math.min(1, v));
+  let ctx = null, G = null, unlocked = false, lastHover = 0;
+  let on = store.get('cs-sound') !== 'off', voOn = store.get('cs-vo') !== 'off';
+  let bed = null, bedOK = true, voEl = null, pending = null, voTimer = 0;
+  const voCache = {};
+
+  // ---- signal path: dry + reverb send -> compressor -> out ----
+  function graph(c) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .22;
+    const master = c.createGain(); master.gain.value = .8; comp.connect(master); master.connect(c.destination);
+    const dry = c.createGain(); dry.connect(comp);
+    const len = Math.floor(c.sampleRate * 2.8), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
+    const conv = c.createConvolver(); conv.buffer = ir;
+    const wet = c.createGain(), lp = c.createBiquadFilter(), wetOut = c.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 5200; wetOut.gain.value = .42;
+    wet.connect(conv); conv.connect(lp); lp.connect(wetOut); wetOut.connect(comp);
+    const noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    return { c, dry, wet, noise };
+  }
+  function route(g, node, t, dur, rev, pan, pan2) {
+    let n = node;
+    if (g.c.createStereoPanner && (pan || pan2 != null)) {
+      const p = g.c.createStereoPanner(); p.pan.setValueAtTime(pan || 0, t);
+      if (pan2 != null) p.pan.linearRampToValueAtTime(pan2, t + dur);
+      node.connect(p); n = p;
+    }
+    n.connect(g.dry);
+    if (rev) { const s = g.c.createGain(); s.gain.value = rev; n.connect(s); s.connect(g.wet); }
+  }
+  function env(v, t, a, d, peak) { v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(peak, t + a); v.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
+  // one oscillator with an attack/decay envelope and an optional pitch glide
+  function tone(g, t, { f, f2, type = 'sine', a = .005, d = .3, vol = .2, rev = 0, pan = 0, pan2 }) {
+    const o = g.c.createOscillator(), v = g.c.createGain(); o.type = type;
+    o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + a + d);
+    env(v, t, a, d, vol); o.connect(v); route(g, v, t, a + d, rev, pan, pan2); o.start(t); o.stop(t + a + d + .05);
+  }
+  // filtered noise, optionally swept
+  function hiss(g, t, { f, f2, q = 1, type = 'bandpass', a = .01, d = .3, vol = .2, rev = 0, pan = 0, pan2 }) {
+    const s = g.c.createBufferSource(), fl = g.c.createBiquadFilter(), v = g.c.createGain();
+    s.buffer = g.noise; s.loop = true; fl.type = type; fl.Q.value = q;
+    fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + a + d);
+    env(v, t, a, d, vol); s.connect(fl); fl.connect(v); route(g, v, t, a + d, rev, pan, pan2);
+    s.start(t, Math.random()); s.stop(t + a + d + .05);
+  }
+  // inharmonic partials: reads as a bell or gong, and sits over music in any key
+  function bell(g, t, base, { vol = .2, d = 1.6, rev = .5, bright = 1 } = {}) {
+    [[1, 1], [2.76, .55], [5.4, .3], [8.93, .16], [13.34, .08]].forEach(([r, amp], i) => {
+      if (base * r < 9000) tone(g, t, { f: base * r, a: .003, d: d / (1 + i * .55), vol: vol * amp * (i ? bright : 1), rev });
+    });
+  }
+  function boom(g, t, { f = 96, f2 = 36, d = .7, vol = .7 } = {}) {
+    tone(g, t, { f, f2, a: .004, d, vol, rev: .12 });
+    hiss(g, t, { f: 700, f2: 120, type: 'lowpass', a: .003, d: d * .4, vol: vol * .4, rev: .2 });
+  }
+  const FX = {
+    hover: (g, t) => hiss(g, t, { f: 3400, q: 6, a: .002, d: .03, vol: .16 }),
+    click: (g, t) => { tone(g, t, { f: 240, f2: 130, a: .002, d: .07, vol: .3 }); hiss(g, t, { f: 2400, q: 2, a: .001, d: .025, vol: .12 }); },
+    toggle: (g, t, up) => tone(g, t, { f: up ? 520 : 780, f2: up ? 780 : 520, a: .004, d: .16, vol: .2, rev: .35 }),
+    open: (g, t) => {
+      tone(g, t, { f: 880, a: .01, d: .45, vol: .12, rev: .6 }); tone(g, t + .05, { f: 1318, a: .01, d: .5, vol: .09, rev: .6 });
+      hiss(g, t, { f: 1200, f2: 5200, q: 1.5, a: .05, d: .2, vol: .1, rev: .4 });
+    },
+    use: (g, t) => { hiss(g, t, { f: 2600, f2: 500, q: 1.2, a: .004, d: .14, vol: .18, rev: .2 }); tone(g, t + .05, { f: 150, f2: 70, a: .003, d: .16, vol: .28 }); },
+    reagent: (g, t) => { for (let i = 0; i < 5; i++) hiss(g, t + .08 + i * .035 + Math.random() * .02, { f: 3000 + Math.random() * 3000, q: 4, a: .001, d: .03, vol: .18, rev: .3 }); },
+    deny: (g, t) => tone(g, t, { f: 180, f2: 120, type: 'triangle', a: .004, d: .18, vol: .24 }),
+    land: (g, t, i = 0) => hiss(g, t, { f: 1800 + i * 150, q: 5, a: .001, d: .045, vol: .28, rev: .25, pan: (i % 5 - 2) * .25 }),
+    sparkle: (g, t) => { for (let i = 0; i < 6; i++) tone(g, t + i * .06, { f: 1400 + Math.random() * 2600, a: .003, d: .25, vol: .07, rev: .7, pan: Math.random() * 2 - 1 }); },
+    queue: (g, t) => { tone(g, t, { f: 660, a: .004, d: .5, vol: .18, rev: .6 }); tone(g, t + .14, { f: 990, a: .004, d: .7, vol: .14, rev: .7 }); },
+    // match found: a swell, two drum hits, a gong
+    ready: (g, t) => {
+      hiss(g, t, { f: 300, f2: 3800, q: .8, a: .32, d: .06, vol: .2, rev: .4 });
+      boom(g, t + .34, { f: 84, f2: 40, d: .5, vol: .55 }); boom(g, t + .62, { f: 104, f2: 34, d: 1.1, vol: .8 });
+      bell(g, t + .62, 110, { vol: .18, d: 3.2, rev: .7, bright: .8 });
+      hiss(g, t + .62, { f: 6000, f2: 2400, q: .7, type: 'highpass', a: .01, d: 1.6, vol: .04, rev: .6 });
+    },
+    step: (g, t) => { bell(g, t, 392, { vol: .13, d: 1.2, rev: .7, bright: .6 }); hiss(g, t, { f: 900, f2: 3600, q: 1, a: .12, d: .25, vol: .07, rev: .5 }); },
+    finale: (g, t) => {
+      hiss(g, t, { f: 240, f2: 4200, q: .8, a: .7, d: .1, vol: .16, rev: .5 });
+      boom(g, t + .72, { f: 98, f2: 32, d: 1.4, vol: .75 }); bell(g, t + .72, 98, { vol: .2, d: 4, rev: .8 });
+      FX.sparkle(g, t + .8); FX.sparkle(g, t + 1.25);
+    },
+    // switching wording: a sweep across and back
+    lens: (g, t) => {
+      hiss(g, t, { f: 500, f2: 5000, q: 1.4, a: .16, d: .1, vol: .18, rev: .4, pan: -.7, pan2: .7 });
+      hiss(g, t + .12, { f: 5000, f2: 600, q: 1.4, a: .02, d: .3, vol: .15, rev: .5, pan: .7, pan2: -.7 });
+      bell(g, t + .14, 262, { vol: .1, d: 1, rev: .6, bright: .5 });
+    },
+    // the fold itself, timed to the animation: D seconds long, crease at the halfway point
+    fold: (g, t, D = 1.5, dir = 1, era = 2) => {
+      const h = D * .5;
+      hiss(g, t, { f: 220, f2: 5200, q: 1.1, a: h * .96, d: .06, vol: .28, rev: .45, pan: -.6 * dir, pan2: .2 * dir });   // air rushing in
+      tone(g, t, { f: 52, f2: 150, a: h * .9, d: .08, vol: .26 });                                                        // low swell
+      tone(g, t, { f: 208, f2: 624, type: 'triangle', a: h * .95, d: .05, vol: .045, rev: .5 });
+      boom(g, t + h, { f: 118, f2: 30, d: Math.max(.5, D * .55), vol: .85 });                                             // the crease
+      hiss(g, t + h, { f: 7000, f2: 900, q: .7, a: .004, d: D * .42, vol: .18, rev: .6, pan: .2 * dir, pan2: .7 * dir });  // air rushing out
+      for (let i = 0; i < 7; i++) tone(g, t + h + .02 + i * .028, { f: 1800 + Math.random() * 4200, a: .002, d: .16, vol: .028, rev: .8, pan: Math.random() * 2 - 1 });
+      bell(g, t + D * .98, ERA_BELL[era] || 147, { vol: .15, d: 2.4, rev: .7 });                                          // arrival: this era's bell
+      tone(g, t + D * .98, { f: 70, f2: 44, a: .004, d: .3, vol: .32 });
+    }
+  };
+  function play(name, ...args) {
+    if (!on || !unlocked || !AC) return;
+    if (!ctx) { try { ctx = new AC(); G = graph(ctx); } catch (e) { ctx = null; return; } }
+    if (ctx.state === 'suspended') ctx.resume();
+    if (name === 'hover') { const n = performance.now(); if (n - lastHover < 70) return; lastHover = n; }
+    try { FX[name](G, ctx.currentTime + .012, ...args); } catch (e) {}
+  }
+
+  // ---- music bed: two players crossfading, so the loop has no seam ----
+  function bedStart() {
+    if (bed || !bedOK || !on) return;
+    const mk = () => { const a = new Audio(BASE + 'bed.mp3'); a.preload = 'auto'; a.volume = 0; return a; };
+    const b = bed = { a: mk(), b: mk(), cur: 'a', level: 0, looped: false, timer: setInterval(bedTick, 60) };
+    b.a.addEventListener('error', () => { bedOK = false; clearInterval(b.timer); if (bed === b) bed = null; }, { once: true });
+    b.a.play().catch(() => {});
+  }
+  function bedTick() {
+    if (!bed) return;
+    const A = bed[bed.cur], B = bed[bed.cur === 'a' ? 'b' : 'a'], speaking = voEl && !voEl.paused;
+    bed.level += ((on && !document.hidden ? (speaking ? BED_DUCK : BED_LEVEL) : 0) - bed.level) * .07;   // eases under narration
+    const dur = A.duration || 0, left = dur ? dur - A.currentTime : 99, x = left < XF ? Math.max(0, left / XF) : 1;
+    if (left < XF && B.paused && on && !document.hidden) { B.currentTime = 0; B.play().catch(() => {}); }
+    A.volume = clamp(bed.level * x * (bed.looped ? 1 : Math.min(1, A.currentTime / 3)));
+    B.volume = clamp(bed.level * (1 - x));
+    if (dur && (A.ended || left < .08)) { A.pause(); bed.cur = bed.cur === 'a' ? 'b' : 'a'; bed.looped = true; }
+  }
+  const bedPause = () => { if (bed) { bed.a.pause(); bed.b.pause(); } };
+  const bedResume = () => { if (bed) bed[bed.cur].play().catch(() => {}); else bedStart(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) bedPause(); else if (on && unlocked) bedResume(); });
+
+  // ---- narration ----
+  const voGet = k => voCache[k] || (voCache[k] = Object.assign(new Audio(BASE + 'vo/' + k + '.mp3'), { preload: 'auto' }));
+  function voStart(k, onEnd) {
+    const a = voGet(k); voEl = a; a._gen = (a._gen || 0) + 1; a.volume = 1;
+    try { a.currentTime = 0; } catch (e) {}
+    a.onended = () => { api.onVo(false); if (pending) { const p = pending; pending = null; voStart(p.k, p.onEnd); } else if (onEnd) onEnd(); };
+    a.onerror = () => api.onVo(false);
+    const p = a.play(); if (p && p.then) p.then(() => api.onVo(true)).catch(() => api.onVo(false));
+  }
+  function voFade(a) {
+    const gen = a._gen, t0 = performance.now(); a.onended = null;
+    const f = () => { if (a._gen !== gen) return; const p = (performance.now() - t0) / 200; if (p >= 1 || a.paused) { a.pause(); a.volume = 1; return; } a.volume = 1 - p; setTimeout(f, 20); };
+    f();
+  }
+  function say(k, { delay = 0, onEnd } = {}) {
+    clearTimeout(voTimer); pending = null;
+    if (!on || !voOn || !unlocked) return;
+    if (voEl && !voEl.paused) {
+      const left = (voEl.duration || 0) - voEl.currentTime;
+      if (left > 0 && left < 3.6) { pending = { k, onEnd }; return; }   // let a nearly finished line land first
+      voFade(voEl); api.onVo(false);
+    }
+    voTimer = setTimeout(() => voStart(k, onEnd), delay);
+  }
+  function hush() { clearTimeout(voTimer); pending = null; if (voEl && !voEl.paused) voFade(voEl); api.onVo(false); }
+
+  function unlock() { if (unlocked) return; unlocked = true; if (on) bedStart(); }
+  addEventListener('pointerdown', unlock, true); addEventListener('keydown', unlock, true);
+
+  const api = {
+    play, say, hush,
+    preload(v) { ['s0', 's1go', 's1done', 's2find', 's2done', 's3go', 's3wait', 's3ready', 's3leave', 's3done'].forEach(k => voGet(v + '-' + k).load()); },
+    toggle() { on = !on; store.set('cs-sound', on ? 'on' : 'off'); if (on) { unlocked = true; bedResume(); play('toggle', true); } else { hush(); bedPause(); } return on; },
+    toggleVo() { voOn = !voOn; store.set('cs-vo', voOn ? 'on' : 'off'); if (!voOn) hush(); return voOn; },
+    isOn: () => on, voIsOn: () => voOn, onVo() {},
+    // renders one sound offline and reports its level; used to check the mix without speakers
+    async probe(name, ...args) {
+      const oc = new OfflineAudioContext(2, 44100 * 6, 44100), g = graph(oc); FX[name](g, .05, ...args);
+      const buf = await oc.startRendering(); let peak = 0, sum = 0, last = 0;
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; sum += v * v; if (v > .002) last = Math.max(last, i); } }
+      return { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / (buf.length * 2)).toFixed(4), seconds: +(last / 44100).toFixed(2) };
+    }
+  };
+  return api;
+})();
 
 /* ================= ICONS (inline, no assets) ================= */
 const F = 'fill="currentColor" fill-opacity=".22"';
@@ -669,6 +915,8 @@ const ICON = {
   axe: `<path d="M12 3v18"/><path d="M12 6C8.5 4.5 5 6.3 4 9.5c1 3.2 4.5 5 8 3.5z" ${F}/><path d="M12 6c3.5-1.5 7 .3 8 3.5-1 3.2-4.5 5-8 3.500z" ${F}/>`,
   mace: `<path d="M5.5 21 12.6 11"/><circle cx="15.5" cy="8" r="3.8" ${F}/><path d="M15.5 2.2v2M21.3 8h-2M19.6 3.9l-1.4 1.4M19.6 12.1l-1.4-1.4M11.4 3.9l1.4 1.4"/>`,
   sword: `<path d="M20 4l-1 5-8.5 8.5-4-4L15 5z" ${F}/><path d="M5 11.5l7.5 7.5M8 16l-3.5 3.5"/>`,
+  sound: `<path d="M4 9.5v5h3.5L12 18V6L7.5 9.500z" ${F}/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/>`,
+  mute: `<path d="M4 9.5v5h3.5L12 18V6L7.5 9.500z" ${F}/><path d="M16 9.500l5 5M21 9.500l-5 5"/>`,
   helm: `<path d="M5 13a7 7 0 0 1 14 0v6h-4.5v-5h-5v5H5z" ${F}/><path d="M12 6V3"/>`,
   chest: `<path d="M7 4l5 2 5-2 3 4-3 2v10H7V10L4 8z" ${F}/><path d="M12 6v14"/>`,
   gem: `<path d="M12 3l7 6-7 12L5 9z" ${F}/><path d="M5 9h14M12 3l-2.5 6L12 21l2.5-12z"/>`,
@@ -845,6 +1093,329 @@ const STATS = [['hp', 'Health'], ['mana', 'Mana'], ['ap', 'Attack Power'], ['res
 const NODE_POS = [[12.5, 60], [37.5, 34], [62.5, 60], [87.5, 34]];
 const QUEUE_MS = 4000, COLS = 6;
 
+/* ================= WORDING: two views of one prototype =================
+   'lore'  is the Chrono-Soul setting: souls, vessels, folds.
+   'plain' says the same things in everyday MMO terms, with no invented names.
+   Every label on the page comes from this section, so wording can be changed
+   here without touching the logic below. */
+const PLAIN = {
+  eras: [
+    { name: 'Vanilla Era', sub: 'Base game · final patch', rules: ['Max Level 60', '40-Player Raids', 'Buffs Cost Reagents'],
+      blurb: 'The base game at its last patch. Slow levelling, 40-player raids, one talent tree for one role, and buffs that use up a reagent on every cast.',
+      zone: 'Old Capital City',
+      vessel: { spec: 'Tank', pts: '51 talent points', resNote: 'not in the game yet',
+        trees: [['Tank', 31], ['Melee DPS', 11], ['Healing', 9]], keys: ['30-minute armor buff', 'Fire absorb shield', 'Tank stance'],
+        note: 'Abilities marked ◆ use up a reagent from your bags. One spec, one role, and a respec means a trip to a capital city.',
+        actions: [['Heavy Strike', 'A hard overhead hit that also burns the target for 4 sec.'], ['Armor Buff', 'Reduces damage taken by 10% for 30 min. Uses a reagent.'],
+          ['Tank Stance', 'Defensive stance. Greatly increases the threat you generate.'], ['Fire Absorb Shield', 'Shields an ally against the next 900 Fire damage. Uses a reagent.'],
+          ['Attack Power Buff', 'Raises the attack power of your party.'], ['Taunt', 'Forces the target to attack you.']] } },
+    { name: 'First Expansion Era', sub: 'Arena Season 3', rules: ['Max Level 70', 'Rated 3v3 Arena', 'PvP Resilience Stat'],
+      blurb: 'The first expansion at its last patch. Level 70, small-team rated arenas with a live ladder, and a Resilience stat built for fighting other players.',
+      zone: 'Arena Hub City',
+      vessel: { spec: 'Melee DPS · PvP', pts: '61 talent points',
+        trees: [['Tank', 5], ['Melee DPS', 41], ['Healing', 15]], keys: ['Counterattack', 'Gap Closer', 'Crowd-Control Break'],
+        note: 'Arena ruleset. Resilience cuts damage from players, crowd control has diminishing returns, and reagents are gone.',
+        actions: [['Heavy Strike', 'A hard overhead hit that also burns the target for 4 sec.'], ['Counterattack', 'After you parry, hit back up to three times.'],
+          ['Gap Closer', 'Jump 15 yards. Breaks roots and snares.'], ['Crowd-Control Break', 'Removes every effect that takes control of your character away.'],
+          ['Slow', 'Slows the target by 50% for 8 sec.'], ['Spell Reflect', 'Reflects the next harmful spell cast on you.'],
+          ['Armor Buff', 'Reduces damage taken by 10% for 30 min. No reagent needed in this patch.'], ['Attack Power Buff', 'Raises the attack power of your party.']] } },
+    { name: 'Second Expansion Era', sub: 'Final raid tier', rules: ['Max Level 80', 'Heroic Raid Mode', '10 and 25-Player Raids'],
+      blurb: 'The second expansion at its last patch. Level 80, a twelve-boss final raid with a heroic toggle, and a legendary axe built from shards over many weeks.',
+      zone: 'Raid Entrance Camp',
+      vessel: { spec: 'Melee DPS · Raid', pts: '71 talent points',
+        trees: [['Tank', 18], ['Melee DPS', 53], ['Healing', 0]], keys: ['Bleed Finisher', 'Bleed Builder', 'Big Defensive'],
+        note: 'Heroic raid ruleset. Dual spec is unlocked, and one button on your bar comes from your legendary weapon.',
+        actions: [['Bleed Builder', 'A strike that stacks a bleed up to 5 times.'], ['Bleed Finisher', 'Uses up your bleeds to deal heavy Frost damage.'],
+          ['Weapon Buff', 'Enchants your weapon for 1 min. Hits slow the target.'], ['Charge', 'Charge an enemy and stun it for 1.5 sec.'],
+          ['Self-Heal', 'Drain the target for 2 sec, healing yourself.'], ['Big Defensive', 'Reduces all damage taken by 40% for 12 sec.'],
+          ['Attack Power Buff', 'Raises the attack power of your raid.'], ['Area Taunt', 'Forces every nearby enemy to attack you.'],
+          ['Legendary Weapon Attack', 'Spend 10 weapon stacks on a wave of shadow damage. Only on your bar while the legendary axe has its stats.']] } },
+    { name: 'Current Live Game', sub: 'Live · Season 1', rules: ['Max Level 80 (Squished)', 'Timed Scaling Dungeons', 'Modern Talent Trees'],
+      blurb: 'The game as it is today. Squished numbers, timed dungeons that scale up in difficulty, and every modern convenience.',
+      zone: 'Current Hub City',
+      vessel: { spec: 'Melee DPS · Modern', pts: '71 talent points', resNote: 'removed from the game',
+        trees: [['Class tree', 31], ['Spec tree', 30], ['Bonus tree', 10]], keys: ['Burst Cooldown', 'Heal + Damage Burst', 'Three-Hit Builder'],
+        note: 'Modern ruleset. Swap talent loadouts anywhere, numbers are squished, and Resilience is gone.',
+        actions: [['Three-Hit Builder', 'Three strikes. Each one builds a combo point.'], ['Burst Cooldown', 'For 12 sec, your finishers hit twice.'],
+          ['Heal + Damage Burst', 'A burst of light that heals allies and burns enemies.'], ['Bleed Builder', 'Reworked in this patch. Now has two charges.'],
+          ['Charge', 'Charge an enemy and root it for 1 sec.'], ['Dash', 'Dash forward a short distance.'],
+          ['Interrupt', 'Stops spellcasting for 3 sec.'], ['Big Defensive', 'Reduces damage taken by 50% for 8 sec.'],
+          ['Raid Cooldown', 'Party-wide. Cooldowns recover 30% faster for 20 sec.'], ['Attack Power Aura', 'Passive. Raises the attack power of your whole raid.']] } }
+  ],
+  items: {
+    cinderfall: { name: 'Legendary Two-Hand Mace', effect: 'Chance on hit: Burns the target for 240 Fire damage.', desc: 'The legendary weapon of the level-60 raid tier.', flavor: null },
+    ashenhelm: { name: 'Level-60 Raid Helm' }, emberplate: { name: 'Level-60 Raid Chestplate' }, forgeheart: { name: 'Level-60 Raid Trinket' },
+    sigil: { name: 'Buff Reagent', desc: 'Used up each time you cast a buff marked ◆ on your action bar.', relic: 'Reagents were removed from the game after 1.12. Useless outside that patch.' },
+    flask: { name: 'Raid Flask', relic: 'A consumable from an older ruleset. Does nothing in this patch.' },
+    duelblade: { name: 'Arena Season 3 Greatsword', desc: 'Bought with arena points. Needs a high team rating.', flavor: null },
+    duelhelm: { name: 'Arena Season 3 Helm' }, duelchest: { name: 'Arena Season 3 Chestplate' }, medallion: { name: 'PvP Trinket' },
+    writ: { name: 'Arena Rating · Season 3', relic: 'That season has ended. The rating is kept as a record.' },
+    oathrender: { name: 'Legendary Two-Hand Axe', effect: 'Equip: Your hits build stacks. At 10 stacks, a bonus attack lights up on your action bar.',
+      desc: 'Built from boss-dropped shards over a weeks-long quest chain in the final raid.', flavor: null },
+    crown: { name: 'Heroic Raid Helm' }, battleplate: { name: 'Heroic Raid Chestplate' }, shard: { name: 'Heroic Raid Trinket' },
+    mark: { name: 'Raid Armor Token', desc: 'Trade it for heroic raid armor at the raid vendor.', relic: 'Its vendor only exists in 3.3.5.' },
+    runecleaver: { name: 'Current-Season Raid Axe', flavor: null }, delvehelm: { name: 'Current-Season Helm' }, delvehauberk: { name: 'Current-Season Chestplate' },
+    lumen: { name: 'Current-Season Trinket', effect: 'Use: Channel for 8 sec, then deal a burst of damage.' },
+    ascsigil: { name: 'Dungeon Key · Level 12', kind: 'Timed Dungeon Key', desc: 'Starts a timed, level-12 run of a scaling dungeon.' },
+    palewing: { name: 'Rare Raid Mount', desc: 'A rare mount drop from the 3.3.5 final raid. Ground and flying.', flavor: null },
+    tabard: { name: 'Collector’s Tabard', desc: 'Cosmetic. Worn over any armor, in any era.' },
+    lantern: { name: 'Novelty Toy', effect: 'Use: See this zone as it looks in another era for 30 sec.' },
+    chronicle: { name: 'Achievements', kind: 'Account Record', desc: '18,420 achievement points across four eras. Every one counts everywhere.' }
+  },
+  acts: [{ name: '40-Player Raid', place: 'The Level-60 Raid Tier' }, { name: '3v3 Arena', place: 'Season 3 Arena Map' },
+    { name: 'Heroic 25-Player Raid', place: 'The Final Raid of 3.3.5' }, { name: 'Timed Dungeon · Level 12', place: 'Scaling Dungeon Instance' }]
+};
+const LORE = {
+  eras: ERAS.map(E => ({ name: E.name, sub: E.sub, rules: E.rules, blurb: E.blurb, zone: E.zone,
+    vessel: { spec: E.vessel.spec, pts: E.vessel.pts, resNote: E.vessel.resNote, trees: E.vessel.trees, keys: E.vessel.keys, note: E.vessel.note,
+      actions: E.vessel.actions.map(a => [a.n, a.d]) } })),
+  items: Object.fromEntries(ITEMS.map(i => [i.id, { name: i.name, kind: i.kind, effect: i.effect, desc: i.desc, flavor: i.flavor, relic: i.relic }])),
+  acts: ACTS.map(a => ({ name: a.name, place: a.place }))
+};
+const bareName = n => n.replace(/^The /, '');
+const STR = {
+  lore: {
+    title: 'CHRONO-SOUL · Phase-Space MMO Architecture (UX Prototype)',
+    aria: { soul: '6D Soul, persistent identity', navigator: 'Phase-Space Navigator', vessel: 'Current 3D vessel', inventory: 'Phase-locked inventory',
+      queue: 'Cross-Phase Queue', match: 'Cross-phase match in progress', tour: 'Guided Pitch Mode' },
+    // fixed labels (elements marked data-s / data-stt)
+    brandSub: 'Phase-Space MMO Architecture', whoTag: '6D Soul', whoTitle: 'Traveler of the Fold',
+    hRes: 'Soul Resonance', hBronze: 'Temporal Bronze', hEcho: 'Transmog Echoes', hSess: 'Unbroken Session', foldWord: 'folds',
+    motionTT: 'Full motion plays the whole phase-fold. Reduced plays a short, calm version of every fold.',
+    introBtn: 'Introspection',
+    noteSoul: 'This bar is your 6D Soul. It does not re-render when you fold, because nothing about <em>you</em> changed. Only the place you are projected into did.',
+    beamTag: '6D SOUL', beamVerb: 'projecting into', matchEyebrow: 'Cross-Phase Match · Possession Active',
+    navEyebrow: 'The 6D Fold Map', navTitle: 'Phase-Space Navigator', navMeta: 'Every era is live. Click a coordinate to fold.',
+    ghost0: 'Ironsoul branch', ghost0tt: 'Uncharted branch. Permadeath rules fork from 1.12 as their own coordinate. Not part of this slice.',
+    ghost1: 'Season 4 branch', ghost1tt: 'Uncharted branch. Each arena season is its own coordinate off 2.4.3. Not part of this slice.',
+    ghost2: 'Pale Star remix', ghost2tt: 'Uncharted branch. A seasonal remix forks from 3.3.5. Not part of this slice.',
+    noteNav: 'No expansion was ever replaced. Each patch persists as a coordinate in phase space, and a fold is lateral movement between them. It is not a login to a different game.',
+    logTitle: 'Phase Log', vesEyebrow: '3D Vessel · Era-Native Matter',
+    noteStats: 'Stats, talents and abilities are never converted between eras. Each vessel is a separate saved body with its own math, so no era can be out-geared from the outside.',
+    invEyebrow: 'Three-Tier Item Phasing', invTitle: 'Phase-Locked Inventory',
+    leg1: 'Era-native', leg2: 'Legacy relic', leg3: 'Dormant', leg4: '6D Soulbound',
+    noteInv: 'Gear is matter, and matter is local. An axe forged in 3.3.5 cannot exist in 1.12, so it waits in the Era Vault. Carried forward past its own era, it survives only as an appearance.',
+    bagTitle: 'Vessel Bag', bagSub: 'matter that exists at this coordinate', vaultTitle: 'Era Vault', vaultSub: 'not yet forged here',
+    vaultEmpty: 'Nothing lies ahead of you. Everything you own exists at or before this coordinate.',
+    soulTitle: '6D Soulbound', soulSub: 'memory, not matter · active in every timeline',
+    noteSoulItems: 'Mounts, tabards, toys and deeds were never matter. They are memories held by the Soul, so they are present at every coordinate at once.',
+    qTitle: 'Cross-Phase Queue', qMeta: 'Quantum superposition',
+    noteQueue: 'A Soul can wait in several eras at once. Only a vessel has to be in one place, and a vessel can be suspended and resumed without losing anything.',
+    fineprint: 'Concept prototype · eras, items and abilities are fictional stand-ins for any long-running MMO · no engine, no backend, one HTML file',
+    tourTitle: 'Guided Pitch Mode', tourDesc: 'Four narrated steps, about two minutes. See the whole idea without being told where to click twice.',
+    // labels built in code
+    vessel: p => `Patch ${p} Vessel`,
+    nodeHere: '◆ Anchored', nodeGo: 'Fold here', nodeSus: '❙❙ Suspended', ecHere: 'Anchored Coordinate', ecPrev: 'Preview · Fold Target',
+    noteVessel: (E, V) => `You are currently occupying a Patch ${E.patch} Vessel. Your 6D Soul retains memory, while your 3D matter obeys local physical laws: ${E.rules[0].toLowerCase()}, ${V.pts}, and this era's combat math.`,
+    badge: { relic: 'LEGACY', dormant: 'DORMANT', soul: '6D' },
+    bagCount: (n, r) => `${n} native · ${r} relic${r === 1 ? '' : 's'}`, vaultCount: n => `${n} dormant`,
+    mogLine: n => `✦ Appearance: ${n}`, mogWear: 'Wear appearance', mogOff: 'Remove appearance', mogGone: 'Appearance removed.',
+    mogOn: (it, p) => `Appearance applied: ${it.name}. Its power stays at ${p}.`,
+    noReagent: 'Out of Sigils of Ember. At 1.12, no reagent means no blessing.',
+    st: { soulT: '6D Soulbound', soulD: 'Active and usable. Exists in all four timelines at once.', eqD: 'Full power. Native to this coordinate.',
+      actT: 'Era-native', actD: 'In your bag and fully usable at this coordinate.',
+      dorT: 'Dormant · Era Vault', dorD: 'Does not exist in this temporal coordinate.', auto: n => ` Auto-equipped: ${n}.`,
+      relT: 'Legacy Relic', relD: 'Combat power nullified in current timeline; Transmog appearance active.', relInert: 'Inert in current timeline. Kept as a keepsake.' },
+    foldHead: k => k === 'match' ? 'Phase-Shift · Possession' : k === 'snap' ? 'Phase-Shift · Snap Back' : 'Phase Fold',
+    foldLines: (a, b) => [`Detaching from ${a} Vessel…`, 'Folding laterally across 5D probability…', `Anchoring into ${b} Vessel…`],
+    sayFold: (a, b) => `Folding from Patch ${a} to Patch ${b}.`,
+    logFold: (a, b, s) => `Fold ${a} → ${b} · ${s}s · no loading screen`,
+    toastHere: B => `Anchored · Patch ${B.patch} — ${B.name}`,
+    sayHere: B => `Anchored in Patch ${B.patch}, ${B.name}. Vessel level ${B.vessel.level}.`,
+    motionHint: 'Reduced motion is on, so that was the short fold. Switch <b>Motion</b> in the top bar for the full effect.',
+    motionOn: 'Full motion on. Fold to another era to see it.',
+    matchLock: 'Your vessel is bound to the match. Leave the match to fold freely.',
+    already: p => `Your Soul is already anchored at Patch ${p}.`,
+    why: { dormant: 'Matter cannot precede its own creation. Keeping it out of this era is what keeps this era honest.',
+      relic: 'Carried forward, its numbers would mean nothing against modern math. Only its appearance survives the trip.',
+      equipped: 'This is the coordinate that forged it. Here, and only here, it is at full power.',
+      active: 'This is the coordinate that made it. Here it is simply an object in your bag.',
+      soul: 'It was never matter. It is a memory held by the Soul, and the Soul is everywhere at once.' },
+    tagSoul: ' · 6D Soulbound', fromSoul: p => `Earned at Patch ${p} · remembered everywhere`, fromEra: E => `Forged at Patch ${E.patch} · ${E.name}`,
+    tipHint: 'Click · Temporal Resonance',
+    soulTip: {
+      id: ['Vaelen, Traveler of the Fold', 'One account, one identity. Name, title, friends, guild and history belong to the Soul, so they are the same at every coordinate.'],
+      res: ['Soul Resonance 47', 'Account-wide progression. Anything you do in any era raises it, which is why no era is ever “wasted time”.'],
+      bronze: ['Temporal Bronze · 12,480', 'Earned in every era, spent in any era. A currency of the Soul, not of a patch.'],
+      echo: ['Transmog Echoes · 316', 'Each one is the remembered appearance of something you have owned. Relics that lost their power keep their look here.'],
+      sess: ['Unbroken Session', 'This clock has not reset since you arrived, however many times you have folded. A fold is not a logout.'] },
+    statTip: { hp: 'Health of this vessel under the local ruleset.', mana: 'Mana of this vessel under the local ruleset.', ap: "Melee attack power from this era's gear and talents.",
+      res: 'Reduces damage taken from other players.', ilvl: 'Average item level of the era-native gear this vessel has equipped.' },
+    statWhy: "Each vessel is a separate saved body. Nothing is scaled or converted when you fold, so the numbers are always the era's own.",
+    eraHere: 'Your Soul is anchored here', eraLock: 'Locked · vessel bound to a match', eraGo: 'Click to fold into this coordinate',
+    soulFoot: '6D Soul · unchanged by any fold',
+    inspEyebrow: 'Temporal Resonance',
+    inspSub: it => it.origin === 'soul' ? `6D Soulbound · earned at Patch ${ERAS[it.earned].patch}` : `forged at Patch ${ERAS[it.origin].patch}, ${ERAS[it.origin].name}`,
+    inspFootSoul: 'Memory is non-local. This belongs to the Soul, so no fold can separate you from it.',
+    inspFootItem: 'One object, four coordinates. Its power never leaves the era that forged it. Its memory never leaves you.',
+    qLead: 'Queue into any other era from where you stand. You keep playing here until the match is ready.',
+    qPoss: 'Possessing', qVessel: (B, a) => `Patch ${B.patch} ${a.short} Vessel`,
+    qSame: 'You were already anchored here. No vessel was suspended.',
+    qOrigin: O => `Origin suspended: Patch ${O.patch} · ${O.zone} (${O.pos}). It will be exactly where you left it.`,
+    qSearch: 'In superposition', qSearchLead: E => `Your Soul is queued. Your Patch ${E.patch} vessel is untouched, so keep playing.`,
+    leave: O => `Leave Match &amp; Snap Back to ${O.name}`,
+    rdEyebrow: 'Cross-Phase Queue', rdTitle: 'PHASE-SHIFT MATCH READY',
+    rdFrom: O => `${bareName(O.name)} Vessel`, rdSus: 'Suspended in place', rdTo: a => `${a.short} Vessel`, rdPos: 'Possessed',
+    rdSame: B => `You are already anchored at Patch ${B.patch}. No fold is needed; you will enter the match in this vessel.`,
+    rdDesc: (B, a, O) => `Your 6D Soul will temporarily possess your Patch ${B.patch} ${a.short} Vessel. Your ${bareName(O.name)} world position will be suspended.`,
+    rdAccept: 'Accept · Fold Now',
+    declined: E => `Match declined. You never left ${E.name}.`,
+    mSame: 'You entered from this same coordinate.', mSus: O => `Your Patch ${O.patch} vessel is suspended at ${O.zone} (${O.pos}).`,
+    mArena: 'Home era shown beside each name. Six souls from four eras, one ruleset.',
+    mRaid: (n, p) => `${n} souls from four eras, all possessing Patch ${p} vessels.`,
+    logEnter: (B, a, O) => `Possessed ${B.patch} ${a.short} Vessel · ${O.patch} suspended at ${O.zone}`,
+    toastEnter: (B, a) => `Possessing your Patch ${B.patch} ${a.short} Vessel. ${a.place}.`,
+    linesEnter: (O, B, a) => [`Suspending ${O.patch} Vessel at ${O.zone}…`, 'Folding laterally across 5D probability…', `Possessing ${B.patch} ${a.short} Vessel…`],
+    toastBack: O => `Snapped back to ${O.name}. Position restored: ${O.zone} (${O.pos}).`, logBack: O => `Snap back to ${O.patch} · position restored`,
+    linesLeave: (B, a, O) => [`Releasing ${B.patch} ${a.short} Vessel…`, 'Folding laterally across 5D probability…', `Resuming ${O.patch} Vessel at ${O.zone}…`],
+    tourSteps: ['The Soul', 'The Fold', 'Temporal Inventory', 'Quantum Queue'], chapterTag: n => 'Chapter ' + ['I', 'II', 'III', 'IV'][n - 1],
+    tour: {
+      // the ten narrated lines match audio/vo/lore-*.mp3 word for word; s2back and s3same are unvoiced
+      s0: 'This bar is you. Your name, your resonance, your deeds. It is your <b>6D Soul</b>, and it will not reload, flicker or change for the rest of this journey. Right now it is projected into a Patch 3.3.5 vessel, wielding the legendary axe <b>Oathrender</b>.',
+      s1done: 'Same Soul, different matter. You are level 60 now, with a 51-point talent tree and reagents in your bag. And the bar at the top never moved.',
+      s1go: "Now, fold. Click <b>Patch 1.12 · Emberfall</b> on the Phase-Space Navigator. No logout. No character select. Watch the vessel take on that era's gear, stats, talents and action bar.",
+      s2done: 'That is the whole trick. Power stays in the era that made it. Progress stays with you. Fold forward to Patch 11.0, and the same axe becomes a Legacy Relic: appearance only.',
+      s2back: 'Oathrender is only dormant <b>before</b> its own era. Fold back to <b>Patch 1.12</b> to find it in the Era Vault.',
+      s2find: 'Find <b>Oathrender</b> in the <b>Era Vault</b>. Hover it, or click it for its Temporal Resonance. It has not been forged yet at this coordinate, so it cannot unbalance this era. But it is not gone.',
+      s3done: 'Back exactly where you stood. Position restored. One identity. Every era. Nothing fragmented. <b>That is Chrono-Soul.</b>',
+      s3same: 'You are already standing in 2.4.3. Fold to another era first; the point is to queue from somewhere else.',
+      s3go: 'One last thing. From right here, queue for the <b>3v3 Arena at Patch 2.4.3</b> in the Cross-Phase Queue. Then keep browsing while you wait.',
+      s3wait: 'Queued. Your Soul now waits in two eras at once.',
+      s3ready: 'Match found. <b>Accept</b> the phase-shift.',
+      s3leave: 'You are possessing your arena vessel now, beneath the same Soul bar. When you are ready, <b>leave the match and snap back</b>.' },
+    tourEnd: 'Tour complete. Everything stays interactive, so keep folding.',
+    introOn: 'Introspection on. The interface will explain itself.', introOff: 'Introspection off.',
+    bootLog: 'Soul anchored · Patch 3.3.5 · session start',
+    viewToast: 'Chrono-Soul wording. Same prototype, original setting.'
+  },
+  plain: {
+    title: 'One Character, Every Era · MMO concept prototype (plain-terms view of CHRONO-SOUL)',
+    aria: { soul: 'Your character, the same in every era', navigator: 'Era select', vessel: 'Character sheet for this era', inventory: 'Era-locked inventory',
+      queue: 'Cross-era group finder', match: 'Cross-era match in progress', tour: 'Guided tour' },
+    brandSub: 'Every era live · one character', whoTag: 'Your Character', whoTitle: 'One login · every era',
+    hRes: 'Account Level', hBronze: 'Shared Currency', hEcho: 'Transmogs', hSess: 'Session', foldWord: 'switches',
+    motionTT: 'Full motion plays the whole era-switch transition. Reduced plays a short, calm version.',
+    introBtn: 'How it works',
+    noteSoul: 'This top bar is your character. It never reloads when you switch eras, because you did not log out or change characters. Only the ruleset underneath changed.',
+    beamTag: 'YOUR CHARACTER', beamVerb: 'now playing', matchEyebrow: 'Cross-Era Match · In Progress',
+    navEyebrow: 'Era Select', navTitle: 'Pick an Era', navMeta: 'Every patch is live. Click one to switch. No logout.',
+    ghost0: 'Hardcore branch', ghost0tt: 'Not in this demo. A permadeath ruleset could branch off 1.12 as its own selectable era.',
+    ghost1: 'Season 4 branch', ghost1tt: 'Not in this demo. Each arena season could be its own selectable era off 2.4.3.',
+    ghost2: 'Seasonal remix', ghost2tt: 'Not in this demo. A sped-up seasonal replay could branch off 3.3.5.',
+    noteNav: 'No expansion ever replaced the one before it. Every patch keeps running with its own rules, and switching between them is instant. It is not a separate game client or a second character.',
+    logTitle: 'Activity Log', vesEyebrow: 'Character Sheet · This Era Only',
+    noteStats: 'Nothing is scaled or converted between eras. Each patch keeps its own saved gear, talents and stats, so you cannot out-gear an old era by bringing in newer items.',
+    invEyebrow: 'Three Gear Rules', invTitle: 'Era-Locked Inventory',
+    leg1: 'Usable here', leg2: 'Transmog only', leg3: 'Locked', leg4: 'Account-wide',
+    noteInv: 'Gear belongs to the patch it dropped in. A level-80 axe does not exist in 1.12, so it sits in the locked section. In patches after its own, it is transmog-only.',
+    bagTitle: 'Bags', bagSub: 'items that exist in this patch', vaultTitle: 'Locked · From Later Eras', vaultSub: 'not in the game yet in this patch',
+    vaultEmpty: 'Nothing is locked. You are in the newest era, so everything you own exists here.',
+    soulTitle: 'Account-Wide', soulSub: 'mounts, cosmetics, achievements · usable in every era',
+    noteSoulItems: 'Mounts, tabards, toys and achievements are account-wide. They are not tied to any patch, so you have them in every era.',
+    qTitle: 'Cross-Era Group Finder', qMeta: 'Queue for any era from here',
+    noteQueue: 'You can sit in a queue for a different era while you keep playing this one. When it pops, your character here is paused in place and picked up again afterwards.',
+    fineprint: 'Concept prototype · plain-terms view · items and abilities are described by what they do, not named · no engine, no backend, one HTML file',
+    tourTitle: 'Guided Tour', tourDesc: 'Four narrated steps, about two minutes. The whole idea, hands-on.',
+    vessel: p => `Patch ${p} Character`,
+    nodeHere: '◆ You are here', nodeGo: 'Switch here', nodeSus: '❙❙ Paused', ecHere: 'You Are Here', ecPrev: 'Preview · Click to Switch',
+    noteVessel: (E, V) => `This is your Patch ${E.patch} character sheet. Same character, but the gear, talents and stats follow this patch's rules: ${E.rules[0].toLowerCase()}, ${V.pts}, and this era's combat math.`,
+    badge: { relic: 'MOG', dormant: 'LOCKED', soul: 'ACCT' },
+    bagCount: (n, r) => `${n} usable · ${r} transmog-only`, vaultCount: n => `${n} locked`,
+    mogLine: n => `✦ Transmog: ${n}`, mogWear: 'Use as transmog', mogOff: 'Remove transmog', mogGone: 'Transmog removed.',
+    mogOn: (it, p) => `Transmog applied: ${it.name}. Its stats still only work in ${p}.`,
+    noReagent: 'Out of reagents. In 1.12, no reagent means no buff.',
+    st: { soulT: 'Account-wide', soulD: 'Usable in every era. Never locked, never downgraded.', eqD: 'Full stats. This is the patch it dropped in.',
+      actT: 'Usable here', actD: 'In your bags and fully usable in this era.',
+      dorT: 'Locked · from a later era', dorD: 'Does not exist yet in this patch.', auto: n => ` Wearing instead: ${n}.`,
+      relT: 'Transmog only', relD: 'From an older patch. Its stats are switched off here; you can still wear its look.', relInert: 'From an older patch. No use here; kept as a souvenir.' },
+    foldHead: k => k === 'match' ? 'Joining Match' : k === 'snap' ? 'Returning' : 'Switching Era',
+    foldLines: (a, b) => [`Saving your ${a} character…`, 'Switching rulesets. No logout, no loading screen…', `Loading your ${b} gear, talents and bars…`],
+    sayFold: (a, b) => `Switching from Patch ${a} to Patch ${b}.`,
+    logFold: (a, b, s) => `Switched ${a} → ${b} · ${s}s · no loading screen`,
+    toastHere: B => `Now playing · Patch ${B.patch} — ${B.name}`,
+    sayHere: B => `Now in Patch ${B.patch}, ${B.name}. Level ${B.vessel.level}.`,
+    motionHint: 'Reduced motion is on, so that was the short transition. Switch <b>Motion</b> in the top bar for the full effect.',
+    motionOn: 'Full motion on. Switch to another era to see it.',
+    matchLock: 'You are in a match. Leave it to switch eras.',
+    already: p => `You are already playing Patch ${p}.`,
+    why: { dormant: 'It comes from a later patch than the one you are in. Keeping it out is what stops old content being trivialised.',
+      relic: 'It comes from an older patch, so its numbers make no sense under these rules. You keep the look and lose the stats.',
+      equipped: 'This is the patch it dropped in, so it has its full stats here and only here.',
+      active: 'This is the patch it comes from, so here it is a normal item in your bags.',
+      soul: 'Mounts, cosmetics and achievements belong to your account, not to a patch, so they work in every era.' },
+    tagSoul: ' · Account-wide', fromSoul: p => `Earned in Patch ${p} · usable in every era`, fromEra: E => `From Patch ${E.patch} · ${E.name}`,
+    tipHint: 'Click · see where it works',
+    soulTip: {
+      id: ['Vaelen · your one character', 'One account, one identity. Your name, friends list, guild and history are the same in every era. You never roll a second character to play an older patch.'],
+      res: ['Account Level 47', 'Account-wide progression. Anything you do in any era raises it, so time spent in an old patch is never wasted.'],
+      bronze: ['Shared Currency · 12,480', 'Earned in every era, spendable in any era. It belongs to your account, not to one patch.'],
+      echo: ['Transmog Collection · 316', 'Every appearance you have unlocked. Old gear that has lost its stats still shows up here.'],
+      sess: ['Session time', 'This clock has not reset since you arrived, however many times you have switched eras. Switching is not a logout.'] },
+    statTip: { hp: 'Health of your character in this patch.', mana: 'Mana of your character in this patch.', ap: "Melee attack power from this patch's gear and talents.",
+      res: 'Reduces damage taken from other players.', ilvl: 'Average item level of the gear you have equipped in this patch.' },
+    statWhy: "Each era keeps its own saved character sheet. Nothing is scaled or converted when you switch, so the numbers are always that patch's own.",
+    eraHere: 'You are here', eraLock: 'Locked while you are in a match', eraGo: 'Click to switch to this era',
+    soulFoot: 'Account-wide · the same in every era',
+    inspEyebrow: 'Where Does This Work?',
+    inspSub: it => it.origin === 'soul' ? `Account-wide · earned in Patch ${ERAS[it.earned].patch}` : `from Patch ${ERAS[it.origin].patch}, ${ERAS[it.origin].name}`,
+    inspFootSoul: 'Account-wide. It is yours in every era and nothing can lock it.',
+    inspFootItem: 'One item, four eras. Full stats only in the patch it came from, transmog-only after it, locked before it.',
+    qLead: 'Queue for another era from right here. You keep playing this one until the queue pops.',
+    qPoss: 'In a match as', qVessel: (B, a) => `Patch ${B.patch} ${a.short} Character`,
+    qSame: 'You were already in this era, so nothing was paused.',
+    qOrigin: O => `Paused: your Patch ${O.patch} character at ${O.zone} (${O.pos}). You return to that exact spot.`,
+    qSearch: 'In queue', qSearchLead: E => `You are in the queue. Your Patch ${E.patch} character is untouched, so keep playing.`,
+    leave: O => `Leave Match &amp; Return to Patch ${O.patch}`,
+    rdEyebrow: 'Cross-Era Group Finder', rdTitle: 'YOUR MATCH IS READY',
+    rdFrom: O => O.name, rdSus: 'Paused in place', rdTo: a => `${a.short} character`, rdPos: 'You play this one',
+    rdSame: B => `You are already in Patch ${B.patch}. No switch is needed; you enter the match as you are.`,
+    rdDesc: (B, a, O) => `You will switch to your Patch ${B.patch} ${a.short} character for this match. Your Patch ${O.patch} character stays paused exactly where it is standing.`,
+    rdAccept: 'Accept · Switch Now',
+    declined: E => `Match declined. You never left Patch ${E.patch}.`,
+    mSame: 'You queued from this same era.', mSus: O => `Your Patch ${O.patch} character is paused at ${O.zone} (${O.pos}).`,
+    mArena: 'The number beside each name is the era that player queued from. Six players, four eras, one ruleset.',
+    mRaid: (n, p) => `${n} players from four eras, all on their Patch ${p} characters.`,
+    logEnter: (B, a, O) => `Joined ${B.patch} ${a.short} · ${O.patch} character paused at ${O.zone}`,
+    toastEnter: (B, a) => `You are on your Patch ${B.patch} ${a.short} character. ${a.place}.`,
+    linesEnter: (O, B, a) => [`Pausing your ${O.patch} character at ${O.zone}…`, 'Switching rulesets. No logout, no loading screen…', `Loading your ${B.patch} ${a.short} character…`],
+    toastBack: O => `Back in Patch ${O.patch}. Position restored: ${O.zone} (${O.pos}).`, logBack: O => `Returned to ${O.patch} · position restored`,
+    linesLeave: (B, a, O) => [`Leaving the ${B.patch} ${a.short}…`, 'Switching rulesets. No logout, no loading screen…', `Resuming your ${O.patch} character at ${O.zone}…`],
+    tourSteps: ['Your character', 'Switching eras', 'Era-locked gear', 'Cross-era queue'], chapterTag: n => `Step ${n} of 4`,
+    tour: {
+      // the ten narrated lines match audio/vo/plain-*.mp3; s2back and s3same are unvoiced
+      s0: 'This top bar is your character: name, account level, currencies, achievements. It stays put for the whole demo. No reload, no relog. Right now you are on your <b>Patch 3.3.5</b> character, holding the <b>legendary two-hand axe</b> from that patch.',
+      s1done: 'Same character, different era. You are level 60 now, with a 51-point talent tree, six buttons, and reagents in your bags. And the top bar never moved.',
+      s1go: "Let's switch eras. Click <b>Patch 1.12 · Vanilla Era</b> on the era map. No logout, no character select. Watch your gear, stats, talents and action bar swap to that patch's rules.",
+      s2done: 'That is the core rule. Gear only has stats in its own patch, and your progress follows you everywhere. Switch forward to Patch 11.0, and that same axe is transmog-only.',
+      s2back: 'The axe is only locked in patches <b>older</b> than its own. Switch back to <b>Patch 1.12</b> to see it locked.',
+      s2find: 'Now find the <b>Legendary Two-Hand Axe</b> in the locked section, and hover it or click it. It does not exist yet in this patch, so it cannot be used to steamroll level-60 content. But you still own it.',
+      s3done: 'And you are back, exactly where you were standing. One character, every era, nothing split across separate games. <b>That is the whole pitch.</b>',
+      s3same: 'You are already in 2.4.3. Switch to another era first; the point is to queue from somewhere else.',
+      s3go: 'Last one. From right here, queue for the <b>3v3 Arena in Patch 2.4.3</b> in the Cross-Era Group Finder. Then keep browsing while you wait.',
+      s3wait: 'Queued. Nothing changed. Keep playing.',
+      s3ready: 'The queue popped. Hit <b>Accept</b>.',
+      s3leave: 'You are on your arena character now, with the same top bar above. When you are ready, <b>leave the match and return</b>.' },
+    tourEnd: 'Tour complete. Everything stays interactive, so keep exploring.',
+    introOn: 'Explanations on. Each panel now says how it works.', introOff: 'Explanations off.',
+    bootLog: 'Logged in · Patch 3.3.5 · session start',
+    viewToast: 'Plain MMO terms. Same prototype, everyday words.'
+  }
+};
+let S = STR[view];
+function applyViewData() {
+  const T = view === 'plain' ? PLAIN : LORE;
+  ERAS.forEach((E, i) => {
+    const t = T.eras[i], { actions, ...v } = t.vessel;
+    Object.assign(E, { name: t.name, sub: t.sub, rules: t.rules, blurb: t.blurb, zone: t.zone });
+    Object.assign(E.vessel, LORE.eras[i].vessel, v, { actions: E.vessel.actions });
+    E.vessel.actions.forEach((a, k) => { a.n = actions[k][0]; a.d = actions[k][1]; });
+  });
+  for (const it of ITEMS) Object.assign(it, LORE.items[it.id], T.items[it.id]);
+  ACTS.forEach((a, i) => Object.assign(a, T.acts[i]));
+  S = STR[view];
+}
+applyViewData();
+
 const state = { era: 2, folding: false, folds: 0, introspect: false, sigils: 20, mog: {},
   q: { status: 'idle', act: null, origin: null, t0: 0, mt0: 0, timer: null, pending: false },
   tour: { on: false, step: 0, seen3: false, done4: false, lastKey: '' } };
@@ -855,26 +1426,24 @@ const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : Math.round(n).toLocaleS
 const clock = ms => { const s = Math.floor(ms / 1000); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(v => String(v).padStart(2, '0')).join(':'); };
 const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const say = t => { $('#sr').textContent = t; };
-const bare = n => n.replace(/^The /, '');
 function toast(html, cls = '') {
   const d = document.createElement('div'); d.className = 'toast ' + cls; d.innerHTML = html;
   $('#toasts').append(d); setTimeout(() => d.remove(), 3900);
 }
-function plog(msg) {
-  const li = document.createElement('li'); li.innerHTML = `<time>${clock(performance.now() - t0)}</time>${msg}`;
-  const ol = $('#plog'); ol.prepend(li); while (ol.children.length > 4) ol.lastChild.remove();
-}
+const LOG = [];   // entries keep a function when their wording depends on the current view
+function renderLog() { $('#plog').innerHTML = LOG.map(e => `<li><time>${e.t}</time>${typeof e.m === 'function' ? e.m() : e.m}</li>`).join(''); }
+function plog(msg) { LOG.unshift({ t: clock(performance.now() - t0), m: msg }); LOG.length = Math.min(LOG.length, 4); renderLog(); }
 function statusOf(it, e) {
-  if (it.origin === 'soul') return { k: 'soul', title: '6D Soulbound', desc: 'Active and usable. Exists in all four timelines at once.', pct: 100 };
+  if (it.origin === 'soul') return { k: 'soul', title: S.st.soulT, desc: S.st.soulD, pct: 100 };
   if (e === it.origin) return it.slot
-    ? { k: 'equipped', title: 'Equipped', desc: 'Full power. Native to this coordinate.', pct: 100 }
-    : { k: 'active', title: 'Era-native', desc: 'In your bag and fully usable at this coordinate.', pct: 100 };
+    ? { k: 'equipped', title: 'Equipped', desc: S.st.eqD, pct: 100 }
+    : { k: 'active', title: S.st.actT, desc: S.st.actD, pct: 100 };
   if (e < it.origin) {
     const cur = it.slot && ITEMS.find(x => x.origin === e && x.slot === it.slot);
-    return { k: 'dormant', title: 'Dormant · Era Vault', desc: 'Does not exist in this temporal coordinate.' + (cur ? ` Auto-equipped: ${cur.name}.` : ''), pct: 0 };
+    return { k: 'dormant', title: S.st.dorT, desc: S.st.dorD + (cur ? S.st.auto(cur.name) : ''), pct: 0 };
   }
-  return { k: 'relic', title: 'Legacy Relic', pct: 16,
-    desc: it.slot ? 'Combat power nullified in current timeline; Transmog appearance active.' : (it.relic || 'Inert in current timeline. Kept as a keepsake.') };
+  return { k: 'relic', title: S.st.relT, pct: 16,
+    desc: it.slot ? S.st.relD : (it.relic || S.st.relInert) };
 }
 
 /* ================= BUILD STATIC DOM ================= */
@@ -902,14 +1471,15 @@ for (const it of ITEMS) {
   b.addEventListener('click', () => openInspector(it.id));
   itemEl[it.id] = b;
 }
-$('#tourSteps').innerHTML = ['The Soul', 'The Fold', 'Temporal Inventory', 'Quantum Queue'].map((t, i) => `<li><b>${i + 1}</b><span>${t}</span></li>`).join('');
+const buildTourSteps = () => { $('#tourSteps').innerHTML = S.tourSteps.map((t, i) => `<li><b>${i + 1}</b><span>${t}</span></li>`).join(''); };
+buildTourSteps();
 
 /* ================= RENDER: ERA-DEPENDENT ================= */
 function placeMarker(i) { marker.style.left = NODE_POS[i][0] + '%'; marker.style.top = NODE_POS[i][1] + '%'; }
 function showEraCard(i) {
   const E = ERAS[i], c = $('#eracard'), here = i === state.era;
   c.style.setProperty('--ec', E.accent); c.style.setProperty('--ecrgb', E.rgb);
-  $('#ecMode').textContent = here ? 'Anchored Coordinate' : 'Preview · Fold Target';
+  $('#ecMode').textContent = here ? S.ecHere : S.ecPrev;
   $('#ecPatch').textContent = 'Patch ' + E.patch;
   $('#ecName').textContent = E.name; $('#ecSub').textContent = E.sub; $('#ecBlurb').textContent = E.blurb;
   $('#ecRules').innerHTML = E.rules.map(r => `<li>${r}</li>`).join('');
@@ -926,7 +1496,7 @@ function placeItems() {
     const el = itemEl[it.id], st = statusOf(it, e);
     el.classList.remove('s-equipped', 's-active', 's-dormant', 's-relic', 's-soul');
     el.classList.add('s-' + st.k);
-    el.querySelector('.it-badge').textContent = { relic: 'LEGACY', dormant: 'DORMANT', soul: '6D' }[st.k] || '';
+    el.querySelector('.it-badge').textContent = S.badge[st.k] || '';
     el.setAttribute('aria-label', `${it.name}. ${st.title}.`);
     if (st.k === 'soul') soul.push(el);
     else if (st.k === 'equipped') $(`.dslot[data-slot="${it.slot}"] .dtile`).replaceChildren(el);
@@ -939,8 +1509,8 @@ function placeItems() {
   fillGrid($('#vault'), vault.map(i => itemEl[i.id]), COLS);
   if (!$('#soulrow').children.length) fillGrid($('#soulrow'), soul, COLS);
   const nat = bag.filter(i => i.origin === e).length;
-  $('#bagCount').textContent = `${nat} native · ${bag.length - nat} relic${bag.length - nat === 1 ? '' : 's'}`;
-  $('#vaultCount').textContent = `${vault.length} dormant`;
+  $('#bagCount').textContent = S.bagCount(nat, bag.length - nat);
+  $('#vaultCount').textContent = S.vaultCount(vault.length);
   $('#vaultNote').hidden = vault.length > 0;
 }
 function renderDoll() {
@@ -949,7 +1519,7 @@ function renderDoll() {
     const it = ITEMS.find(x => x.origin === e && x.slot === s), d = $(`.dslot[data-slot="${s}"] .dtext`);
     const mog = s === 'weapon' && state.mog[e] ? itemById[state.mog[e]] : null;
     d.className = 'dtext r-' + it.rarity;
-    d.innerHTML = `<small>${SLOTNAME[s]}</small><b>${it.name}</b><i>Item Level ${it.ilvl}</i>${mog ? `<i class="mog">✦ Appearance: ${mog.name}</i>` : ''}`;
+    d.innerHTML = `<small>${SLOTNAME[s]}</small><b>${it.name}</b><i>Item Level ${it.ilvl}</i>${mog ? `<i class="mog">${S.mogLine(mog.name)}</i>` : ''}`;
   }
   const w = ITEMS.find(x => x.origin === e && x.slot === 'weapon'), shown = state.mog[e] ? itemById[state.mog[e]] : w;
   const fw = $('#figWeapon'); fw.className = 'figweapon r-' + shown.rarity; fw.innerHTML = ico(shown.icon);
@@ -987,11 +1557,11 @@ function useAction(i, b) {
   if (!a || b.classList.contains('cool')) return;
   let sub = '';
   if (a.reagent) {
-    if (state.sigils <= 0) { toast('Out of Sigils of Ember. At 1.12, no reagent means no blessing.'); return; }
-    state.sigils--; itemEl.sigil.querySelector('.it-stack').textContent = state.sigils; sub = '<small>−1 Sigil of Ember</small>';
+    if (state.sigils <= 0) { SND.play('deny'); toast(S.noReagent); return; }
+    state.sigils--; itemEl.sigil.querySelector('.it-stack').textContent = state.sigils; sub = `<small>−1 ${itemById.sigil.name}</small>`; SND.play('reagent');
     itemEl.sigil.classList.add('landed'); setTimeout(() => itemEl.sigil.classList.remove('landed'), 500);
   }
-  b.classList.add('cool'); setTimeout(() => b.classList.remove('cool'), 1500);
+  SND.play('use'); b.classList.add('cool'); setTimeout(() => b.classList.remove('cool'), 1500);
   const f = document.createElement('span'); f.className = 'floaty'; f.innerHTML = a.n + sub;
   const wrap = b.closest('.abar-wrap'); f.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px';
   wrap.append(f); setTimeout(() => f.remove(), 1100);
@@ -999,17 +1569,17 @@ function useAction(i, b) {
 function applyEra(instant) {
   const e = state.era, E = ERAS[e], V = E.vessel, w = $('#world');
   w.style.setProperty('--era', E.accent); w.style.setProperty('--era-rgb', E.rgb); eraRGB = E.rgb;
-  $('#beamVessel').textContent = `Patch ${E.patch} Vessel`; $('#beamWhere').textContent = `· ${E.name} · ${E.zone} (${E.pos})`;
-  $$('.node').forEach(n => { const on = +n.dataset.era === e; n.classList.toggle('on', on); n.setAttribute('aria-current', on); n.querySelector('em').textContent = on ? '◆ Anchored' : 'Fold here'; });
+  $('#beamVessel').textContent = S.vessel(E.patch); $('#beamWhere').textContent = `· ${E.name} · ${E.zone} (${E.pos})`;
+  $$('.node').forEach(n => { const on = +n.dataset.era === e; n.classList.toggle('on', on); n.setAttribute('aria-current', on); n.querySelector('em').textContent = on ? S.nodeHere : S.nodeGo; });
   showEraCard(e);
-  $('#vTitle').textContent = `Patch ${E.patch} Vessel`; $('#vSub').textContent = `${E.name} ruleset`;
+  $('#vTitle').textContent = S.vessel(E.patch); $('#vSub').textContent = `${E.name} ruleset`;
   $('#figCap').textContent = `Level ${V.level}`;
   $('#tSpec').textContent = V.spec; $('#tPts').textContent = V.pts;
   const max = Math.max(...V.trees.map(t => t[1]));
   $('#tTrees').innerHTML = V.trees.map(([n, p]) => `<div class="tree"><span>${n}</span><div class="tbar"><b style="width:${p / max * 100}%"></b></div><em>${p}</em></div>`).join('');
   $('#tKeys').innerHTML = V.keys.map(k => `<li>${k}</li>`).join('');
   $('#tNote').textContent = V.note;
-  $('#noteVessel').innerHTML = `You are currently occupying a Patch ${E.patch} Vessel. Your 6D Soul retains memory, while your 3D matter obeys local physical laws: ${E.rules[0].toLowerCase()}, ${V.pts}, and this era's combat math.`;
+  $('#noteVessel').innerHTML = S.noteVessel(E, V);
   placeItems(); renderDoll();
   if (instant) { placeMarker(e); setStats(false); renderActions(false); }
 }
@@ -1046,7 +1616,8 @@ function revealItems(first) {
       { transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: k === 'dormant' ? .45 : 1 }
     ], { duration: 660, delay: 40 + n * 24, easing: 'cubic-bezier(.35,.05,.2,1)', fill: 'both' });
     n++;
-    an.onfinish = () => { g.remove(); if (gen !== flightGen) return; el.style.visibility = ''; el.classList.add('landed'); setTimeout(() => el.classList.remove('landed'), 520); };
+    const idx = n;
+    an.onfinish = () => { g.remove(); if (gen !== flightGen) return; el.style.visibility = ''; el.classList.add('landed'); if (idx % 2 && idx < 18) SND.play('land', idx); setTimeout(() => el.classList.remove('landed'), 520); };
   }
 }
 function flyMarker(a, b, D) {
@@ -1067,7 +1638,7 @@ function buildFold(Af, Bt, lines, kind, dir, D) {
   if (o.bottom > hh && o.top < innerHeight) { fx = o.left + o.width / 2; fy = o.top + o.height / 2 - hh; }
   fo.style.setProperty('--fx', fx + 'px'); fo.style.setProperty('--fy', fy + 'px'); fo.style.setProperty('--D', D + 'ms');
   fo.dataset.dir = dir;
-  const head = kind === 'match' ? 'Phase-Shift · Possession' : kind === 'snap' ? 'Phase-Shift · Snap Back' : 'Phase Fold';
+  const head = S.foldHead(kind);
   let wave = ''; for (let i = 0; i < 34; i++) wave += `<i style="--h:${(.25 + Math.random() * .75).toFixed(2)};animation-delay:${(-Math.random()).toFixed(2)}s"></i>`;
   fo.innerHTML = `<i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="crease"></div><div class="crease b"></div>
     <div class="foldlog"><span class="eyebrow">${head}</span>
@@ -1080,15 +1651,15 @@ function buildFold(Af, Bt, lines, kind, dir, D) {
 function fold(to, opts = {}) {
   if (state.folding || to === state.era) return false;
   const from = state.era, Af = ERAS[from], Bt = ERAS[to], D = calm() ? 450 : 1500, dir = to > from ? 1 : -1;
-  state.folding = true; hideTip();
-  const lines = opts.lines || [`Detaching from ${Af.patch} Vessel…`, 'Folding laterally across 5D probability…', `Anchoring into ${Bt.patch} Vessel…`];
+  state.folding = true; hideTip(); SND.play('fold', D / 1000, dir, to);
+  const lines = opts.lines || S.foldLines(Af.patch, Bt.patch);
   const first = snapRects();
   document.body.style.setProperty('--dir', dir); document.body.style.setProperty('--D', D + 'ms');
   buildFold(Af, Bt, lines, opts.kind, dir, D);
   flyMarker(from, to, D);
   document.body.classList.add('folding');
   warpT = 1; warpDir = dir;
-  say(`Folding from Patch ${Af.patch} to Patch ${Bt.patch}.`);
+  say(S.sayFold(Af.patch, Bt.patch));
   setTimeout(() => { state.era = to; state.folds++; hideItems(); if (opts.mid) opts.mid(); applyEra(false); }, D * .5);
   setTimeout(() => { warpT = 0; }, D * .72);
   setTimeout(() => {
@@ -1097,10 +1668,10 @@ function fold(to, opts = {}) {
     revealItems(first); setStats(true); renderActions(true);
     const v = $('#vessel'); v.classList.remove('hit'); void v.offsetWidth; v.classList.add('hit');
     $('#foldCount').textContent = state.folds;
-    plog(`Fold ${Af.patch} → ${Bt.patch} · ${(D / 1000).toFixed(1)}s · no loading screen`);
-    if (!opts.quiet) toast(`Anchored · Patch ${Bt.patch} — ${Bt.name}`);
-    if (calm() && !motionHinted) { motionHinted = true; toast('Reduced motion is on, so that was the short fold. Switch <b>Motion</b> in the top bar for the full effect.', 'gold'); }
-    say(`Anchored in Patch ${Bt.patch}, ${Bt.name}. Vessel level ${Bt.vessel.level}.`);
+    plog(() => S.logFold(Af.patch, Bt.patch, (D / 1000).toFixed(1)));
+    if (!opts.quiet) toast(S.toastHere(Bt));
+    if (calm() && !motionHinted) { motionHinted = true; toast(S.motionHint, 'gold'); }
+    say(S.sayHere(Bt));
     if (opts.done) opts.done();
     sync();
     if (state.q.pending) { state.q.pending = false; showReady(); }
@@ -1109,59 +1680,45 @@ function fold(to, opts = {}) {
 }
 function nodeClick(i) {
   if (state.folding) return;
-  if (state.q.status === 'match') { toast('Your vessel is bound to the match. Leave the match to fold freely.', 'gold'); return; }
-  if (i === state.era) { toast(`Your Soul is already anchored at Patch ${ERAS[i].patch}.`); return; }
+  if (state.q.status === 'match') { SND.play('deny'); toast(S.matchLock, 'gold'); return; }
+  if (i === state.era) { SND.play('deny'); toast(S.already(ERAS[i].patch)); return; }
   fold(i);
 }
 
 /* ================= TOOLTIPS ================= */
 const tip = $('#tip'); let tipFor = null;
-const WHY = { dormant: 'Matter cannot precede its own creation. Keeping it out of this era is what keeps this era honest.',
-  relic: 'Carried forward, its numbers would mean nothing against modern math. Only its appearance survives the trip.',
-  equipped: 'This is the coordinate that forged it. Here, and only here, it is at full power.',
-  active: 'This is the coordinate that made it. Here it is simply an object in your bag.',
-  soul: 'It was never matter. It is a memory held by the Soul, and the Soul is everywhere at once.' };
 function itemTip(it) {
   const st = statusOf(it, state.era), nul = st.k === 'relic' || st.k === 'dormant';
   if (state.tour.on && it.id === 'oathrender' && st.k === 'dormant' && !state.tour.seen3) { state.tour.seen3 = true; setTimeout(tourRender, 0); }
   return { cls: 'r-' + it.rarity, html: `<div class="tt-name">${it.name}</div>
-    <div class="tt-kind">${it.kind}${it.origin === 'soul' ? ' · 6D Soulbound' : ''}${it.ilvl ? ' · Item Level ' + it.ilvl : ''}</div>
+    <div class="tt-kind">${it.kind}${it.origin === 'soul' ? S.tagSoul : ''}${it.ilvl ? ' · Item Level ' + it.ilvl : ''}</div>
     <div class="tt-state s-${st.k}"><b>${st.title}</b><span>${st.desc}</span></div>
     ${it.stats.length ? `<ul class="tt-stats${nul ? ' nulled' : ''}">${it.stats.map(s => `<li>${s}</li>`).join('')}</ul>` : ''}
     ${it.effect ? `<div class="tt-effect${nul ? ' nulled' : ''}">${it.effect}</div>` : ''}
     ${it.desc ? `<div class="tt-desc">${it.desc}</div>` : ''}
     ${it.flavor ? `<div class="tt-flavor">“${it.flavor}”</div>` : ''}
-    <div class="tt-origin">${it.origin === 'soul' ? `Earned at Patch ${ERAS[it.earned].patch} · remembered everywhere` : `Forged at Patch ${ERAS[it.origin].patch} · ${ERAS[it.origin].name}`}</div>
-    ${state.introspect ? `<div class="tt-why">${WHY[st.k]}</div>` : ''}
-    <div class="tt-hint">Click · Temporal Resonance</div>` };
+    <div class="tt-origin">${it.origin === 'soul' ? S.fromSoul(ERAS[it.earned].patch) : S.fromEra(ERAS[it.origin])}</div>
+    ${state.introspect ? `<div class="tt-why">${S.why[st.k]}</div>` : ''}
+    <div class="tt-hint">${S.tipHint}</div>` };
 }
-const SOULTIP = {
-  id: ['Vaelen, Traveler of the Fold', 'One account, one identity. Name, title, friends, guild and history belong to the Soul, so they are the same at every coordinate.'],
-  res: ['Soul Resonance 47', 'Account-wide progression. Anything you do in any era raises it, which is why no era is ever “wasted time”.'],
-  bronze: ['Temporal Bronze · 12,480', 'Earned in every era, spent in any era. A currency of the Soul, not of a patch.'],
-  echo: ['Transmog Echoes · 316', 'Each one is the remembered appearance of something you have owned. Relics that lost their power keep their look here.'],
-  sess: ['Unbroken Session', 'This clock has not reset since you arrived, however many times you have folded. A fold is not a logout.']
-};
-const STATTIP = { hp: 'Health of this vessel under the local ruleset.', mana: 'Mana of this vessel under the local ruleset.', ap: 'Melee attack power from this era\'s gear and talents.',
-  res: 'Reduces damage taken from other players.', ilvl: 'Average item level of the era-native gear this vessel has equipped.' };
 function tipHTML(el) {
   if (el.dataset.tt) return { html: `<div class="tt-desc" style="margin:0">${el.dataset.tt}</div>` };
   const [kind, id] = el.dataset.tip.split(':');
   if (kind === 'item') return itemTip(itemById[id]);
   if (kind === 'era') { const E = ERAS[id], here = +id === state.era;
     return { html: `<div class="tt-name" style="color:${E.accent}">Patch ${E.patch} · ${E.name}</div><div class="tt-kind">${E.sub}</div><ul class="tt-stats">${E.rules.map(r => `<li>${r}</li>`).join('')}</ul>
-      <div class="tt-hint">${here ? 'Your Soul is anchored here' : state.q.status === 'match' ? 'Locked · vessel bound to a match' : 'Click to fold into this coordinate'}</div>` }; }
+      <div class="tt-hint">${here ? S.eraHere : state.q.status === 'match' ? S.eraLock : S.eraGo}</div>` }; }
   if (kind === 'act') { const a = ERAS[state.era].vessel.actions[id], P = ERAS[state.era].patch;
     if (!a) return { html: `<div class="tt-name" style="color:var(--mute)">Empty slot</div><div class="tt-state s-dormant"><b>Not yet learned</b><span>No ability fills this slot under the Patch ${P} ruleset.</span></div>` };
     return { html: `<div class="tt-name">${a.n}</div><div class="tt-kind">${a.c}</div><div class="tt-desc">${a.d}</div>
-      ${a.reagent ? `<div class="tt-state s-relic"><b>Reagent</b><span>Consumes 1 Sigil of Ember. ${state.sigils} left in your bag.</span></div>` : ''}
+      ${a.reagent ? `<div class="tt-state s-relic"><b>Reagent</b><span>Consumes 1 ${itemById.sigil.name}. ${state.sigils} left in your bag.</span></div>` : ''}
       ${a.granted ? `<div class="tt-state s-equipped"><b>Granted by ${itemById[a.granted].name}</b><span>Exists only while that weapon is at full power.</span></div>` : ''}
       <div class="tt-origin">Patch ${P} ruleset</div>` }; }
   if (kind === 'stat') { const V = ERAS[state.era].vessel, v = V.stats[id], name = STATS.find(s => s[0] === id)[1];
-    return { html: `<div class="tt-name">${name}${v != null ? ' · ' + v.toLocaleString('en-US') : ''}</div><div class="tt-desc">${v == null ? `Resilience is ${V.resNote}. The stat has no meaning under the Patch ${ERAS[state.era].patch} ruleset.` : STATTIP[id]}</div>
-      ${state.introspect ? '<div class="tt-why">Each vessel is a separate saved body. Nothing is scaled or converted when you fold, so the numbers are always the era\'s own.</div>' : ''}` }; }
-  if (kind === 'soul') { const [t, d] = SOULTIP[id];
-    return { cls: 'r-soul', html: `<div class="tt-name">${t}</div><div class="tt-desc">${d}</div><div class="tt-origin">6D Soul · unchanged by any fold</div>` }; }
+    return { html: `<div class="tt-name">${name}${v != null ? ' · ' + v.toLocaleString('en-US') : ''}</div><div class="tt-desc">${v == null ? `Resilience is ${V.resNote}. The stat has no meaning under the Patch ${ERAS[state.era].patch} ruleset.` : S.statTip[id]}</div>
+      ${state.introspect ? `<div class="tt-why">${S.statWhy}</div>` : ''}` }; }
+  if (kind === 'soul') { const [t, d] = S.soulTip[id];
+    return { cls: 'r-soul', html: `<div class="tt-name">${t}</div><div class="tt-desc">${d}</div><div class="tt-origin">${S.soulFoot}</div>` }; }
   return null;
 }
 function showTip(el) {
@@ -1202,7 +1759,7 @@ function openModal(html, { cls = '', rar = '', dismiss = true, onClose } = {}) {
 addEventListener('keydown', e => { if (e.key === 'Escape' && modal) { if (modal.dismiss) closeModal(); else declineMatch(); } });
 
 function openInspector(id) {
-  const it = itemById[id], soul = it.origin === 'soul';
+  const it = itemById[id], soul = it.origin === 'soul'; SND.play('open');
   if (state.tour.on && id === 'oathrender' && state.era < 2) { state.tour.seen3 = true; tourRender(); }
   const rows = ERAS.map((E, i) => {
     const st = statusOf(it, i), here = i === state.era, canMog = here && st.k === 'relic' && it.slot === 'weapon';
@@ -1210,19 +1767,19 @@ function openInspector(id) {
     return `<div class="irow k-${st.k}${here ? ' here' : ''}" style="--nc:${E.accent};animation-delay:${i * 70}ms">
       <div class="ir-era"><b>${E.patch}</b><span>${E.name}</span></div>
       <div class="ir-st"><b>${st.title}</b><span>${st.desc}</span><div class="ir-bar"><i style="width:${Math.max(st.pct, 2)}%;animation-delay:${200 + i * 70}ms"></i></div></div>
-      <div class="ir-act">${here ? '<em>◆ You are here</em>' : `<button type="button" class="mini" data-fold="${i}"${state.q.status === 'match' ? ' disabled' : ''}>Fold here</button>`}
-        ${canMog ? `<button type="button" class="mini" data-mog="${it.id}">${worn ? 'Remove appearance' : 'Wear appearance'}</button>` : ''}</div></div>`;
+      <div class="ir-act">${here ? '<em>◆ You are here</em>' : `<button type="button" class="mini" data-fold="${i}"${state.q.status === 'match' ? ' disabled' : ''}>${S.nodeGo}</button>`}
+        ${canMog ? `<button type="button" class="mini" data-mog="${it.id}">${worn ? S.mogOff : S.mogWear}</button>` : ''}</div></div>`;
   }).join('');
-  const el = openModal(`<div class="insp-head"><div class="bigtile">${ico(it.icon)}</div><div><span class="eyebrow">Temporal Resonance</span><h3>${it.name}</h3>
-      <p>${it.kind} · ${soul ? `6D Soulbound · earned at Patch ${ERAS[it.earned].patch}` : `forged at Patch ${ERAS[it.origin].patch}, ${ERAS[it.origin].name}`}</p></div></div>
+  const el = openModal(`<div class="insp-head"><div class="bigtile">${ico(it.icon)}</div><div><span class="eyebrow">${S.inspEyebrow}</span><h3>${it.name}</h3>
+      <p>${it.kind} · ${S.inspSub(it)}</p></div></div>
     <div class="irows">${rows}</div>
-    <p class="insp-foot">${soul ? 'Memory is non-local. This belongs to the Soul, so no fold can separate you from it.' : 'One object, four coordinates. Its power never leaves the era that forged it. Its memory never leaves you.'}</p>`,
+    <p class="insp-foot">${soul ? S.inspFootSoul : S.inspFootItem}</p>`,
     { cls: 'insp', rar: 'r-' + it.rarity, onClose: tourRender });
   el.addEventListener('click', e => {
     const f = e.target.closest('[data-fold]'), m = e.target.closest('[data-mog]');
     if (f && !f.disabled) { closeModal(); fold(+f.dataset.fold); }
     if (m) { const e2 = state.era; if (state.mog[e2] === m.dataset.mog) delete state.mog[e2]; else state.mog[e2] = m.dataset.mog;
-      renderDoll(); toast(state.mog[e2] ? `Appearance applied: ${it.name}. Its power stays at ${ERAS[it.origin].patch}.` : 'Appearance removed.', 'gold'); openInspector(id); }
+      renderDoll(); if (state.mog[e2]) SND.play('sparkle'); toast(state.mog[e2] ? S.mogOn(it, ERAS[it.origin].patch) : S.mogGone, 'gold'); openInspector(id); }
   });
 }
 
@@ -1232,7 +1789,7 @@ function renderQueue() {
   $('#queue').dataset.status = q.status;
   if (q.status === 'idle') {
     chip.hidden = true;
-    body.innerHTML = `<p class="q-lead">Queue into any other era from where you stand. You keep playing here until the match is ready.</p><div class="q-list">` +
+    body.innerHTML = `<p class="q-lead">${S.qLead}</p><div class="q-list">` +
       ACTS.filter(a => a.era !== state.era).map(a => { const B = ERAS[a.era];
         return `<button type="button" class="q-act" data-act="${a.era}" style="--nc:${B.accent};--ncrgb:${B.rgb}"><span class="q-ico">${ico(a.icon)}</span><span class="q-t"><b>${a.name}</b><small>Patch ${B.patch} · ${B.name}</small></span><span class="q-go">Queue</span></button>`; }).join('') + '</div>';
     return;
@@ -1242,19 +1799,19 @@ function renderQueue() {
   if (q.status === 'match') {
     const O = ERAS[q.origin];
     $('#qchipT').textContent = `In match · ${B.patch} ${a.short}`;
-    body.innerHTML = `<div class="q-live"><span class="q-ico" style="--nc:${B.accent};--ncrgb:${B.rgb}">${ico(a.icon)}</span><div class="q-t"><small class="up" style="color:var(--gold)">Possessing</small><b>Patch ${B.patch} ${a.short} Vessel</b><span>${a.name} · ${a.place}</span></div></div>
-      <p class="q-lead" style="margin-top:10px">${q.origin === a.era ? 'You were already anchored here. No vessel was suspended.' : `Origin suspended: Patch ${O.patch} · ${O.zone} (${O.pos}). It will be exactly where you left it.`}</p>
+    body.innerHTML = `<div class="q-live"><span class="q-ico" style="--nc:${B.accent};--ncrgb:${B.rgb}">${ico(a.icon)}</span><div class="q-t"><small class="up" style="color:var(--gold)">${S.qPoss}</small><b>${S.qVessel(B, a)}</b><span>${a.name} · ${a.place}</span></div></div>
+      <p class="q-lead" style="margin-top:10px">${q.origin === a.era ? S.qSame : S.qOrigin(O)}</p>
       <button type="button" class="btn gold" data-leave>${leaveLabel()}</button>`;
     return;
   }
   const ready = q.status === 'ready';
-  body.innerHTML = `<div class="q-live"><div class="q-orbit"><i></i><i></i></div><div class="q-t"><small class="up">${ready ? 'Match found' : 'In superposition'}</small><b>${a.name}</b><span>Patch ${B.patch} · ${B.name}</span></div><span class="q-time" id="qTime">0:00</span></div>
+  body.innerHTML = `<div class="q-live"><div class="q-orbit"><i></i><i></i></div><div class="q-t"><small class="up">${ready ? 'Match found' : S.qSearch}</small><b>${a.name}</b><span>Patch ${B.patch} · ${B.name}</span></div><span class="q-time" id="qTime">0:00</span></div>
     <div class="q-bar"><b id="qBar"></b></div>
-    <p class="q-lead">${ready ? 'A match is waiting for your answer.' : `Your Soul is queued. Your Patch ${E.patch} vessel is untouched, so keep playing.`}</p>
+    <p class="q-lead">${ready ? 'A match is waiting for your answer.' : S.qSearchLead(E)}</p>
     ${ready ? '<button type="button" class="btn gold" data-open>View match</button>' : '<button type="button" class="btn" data-cancel>Leave queue</button>'}`;
   tickQueue();
 }
-function leaveLabel() { const q = state.q, O = ERAS[q.origin]; return q.origin === ACTS[q.act].era ? 'Leave Match' : `Leave Match &amp; Snap Back to ${O.name}`; }
+function leaveLabel() { const q = state.q, O = ERAS[q.origin]; return q.origin === ACTS[q.act].era ? 'Leave Match' : S.leave(O); }
 function tickQueue() {
   const q = state.q; if (q.status !== 'searching' && q.status !== 'ready') return;
   const a = ACTS[q.act], el = Math.min(QUEUE_MS, performance.now() - q.t0), t = $('#qTime'), b = $('#qBar');
@@ -1263,9 +1820,9 @@ function tickQueue() {
 }
 function startQueue(act) {
   const q = state.q; if (q.status !== 'idle') return;
-  q.status = 'searching'; q.act = act; q.t0 = performance.now();
+  q.status = 'searching'; q.act = act; q.t0 = performance.now(); SND.play('queue');
   const a = ACTS[act];
-  plog(`Queued for ${a.name} at ${ERAS[a.era].patch} from ${ERAS[state.era].patch}`);
+  const fromPatch = ERAS[state.era].patch; plog(() => `Queued for ${a.name} at ${ERAS[a.era].patch} from ${fromPatch}`);
   toast(`Queued for ${a.name} · Patch ${ERAS[a.era].patch}. Keep playing.`);
   q.timer = setInterval(() => {
     tickQueue();
@@ -1273,36 +1830,36 @@ function startQueue(act) {
   }, 100);
   sync();
 }
-function cancelQueue() { const q = state.q; clearInterval(q.timer); q.status = 'idle'; q.pending = false; toast('Left the queue.'); sync(); }
+function cancelQueue() { const q = state.q; clearInterval(q.timer); q.status = 'idle'; q.pending = false; SND.play('deny'); toast('Left the queue.'); sync(); }
 function showReady() {
   const q = state.q; if (q.status !== 'ready') return;
-  const a = ACTS[q.act], B = ERAS[a.era], O = ERAS[state.era], same = a.era === state.era;
+  const a = ACTS[q.act], B = ERAS[a.era], O = ERAS[state.era], same = a.era === state.era; SND.play('ready');
   openModal(`<div class="rd-rings"><i></i><i></i><i></i></div>
-    <span class="eyebrow" style="color:var(--gold)">Cross-Phase Queue</span>
-    <h2 id="rdT">PHASE-SHIFT MATCH READY</h2>
+    <span class="eyebrow" style="color:var(--gold)">${S.rdEyebrow}</span>
+    <h2 id="rdT">${S.rdTitle}</h2>
     <p class="rd-act">${a.name} · Patch ${B.patch} — ${B.name}</p>
-    <div class="rd-dia"><div class="rd-v sus" style="--nc:${O.accent};--ncrgb:${O.rgb}"><b>${O.patch}</b><span>${bare(O.name)} Vessel</span><em>${same ? 'Stays active' : 'Suspended in place'}</em></div>
-      <span class="rd-arrow"></span><div class="rd-v pos" style="--nc:${B.accent};--ncrgb:${B.rgb}"><b>${B.patch}</b><span>${a.short} Vessel</span><em>Possessed</em></div></div>
-    <p class="rd-desc">${same ? `You are already anchored at Patch ${B.patch}. No fold is needed; you will enter the match in this vessel.`
-      : `Your 6D Soul will temporarily possess your Patch ${B.patch} ${a.short} Vessel. Your ${bare(O.name)} world position will be suspended.`}</p>
-    <div class="rd-btns"><button type="button" class="btn gold big" data-focus data-accept>Accept · Fold Now</button><button type="button" class="btn big" data-decline>Decline</button></div>`,
+    <div class="rd-dia"><div class="rd-v sus" style="--nc:${O.accent};--ncrgb:${O.rgb}"><b>${O.patch}</b><span>${S.rdFrom(O)}</span><em>${same ? 'Stays active' : S.rdSus}</em></div>
+      <span class="rd-arrow"></span><div class="rd-v pos" style="--nc:${B.accent};--ncrgb:${B.rgb}"><b>${B.patch}</b><span>${S.rdTo(a)}</span><em>${S.rdPos}</em></div></div>
+    <p class="rd-desc">${same ? S.rdSame(B)
+      : S.rdDesc(B, a, O)}</p>
+    <div class="rd-btns"><button type="button" class="btn gold big" data-focus data-accept>${S.rdAccept}</button><button type="button" class="btn big" data-decline>Decline</button></div>`,
     { cls: 'ready-m', dismiss: false }).addEventListener('click', e => {
       if (e.target.closest('[data-accept]')) { closeModal(); enterMatch(); }
       else if (e.target.closest('[data-decline]')) declineMatch();
     });
   sync();
 }
-function declineMatch() { closeModal(); state.q.status = 'idle'; toast(`Match declined. You never left ${ERAS[state.era].name}.`); sync(); }
+function declineMatch() { closeModal(); SND.play('deny'); state.q.status = 'idle'; toast(S.declined(ERAS[state.era])); sync(); }
 function showMatchUI() {
   const q = state.q, a = ACTS[q.act], B = ERAS[a.era], O = ERAS[q.origin];
   const chip = (n, e, me) => `<span class="m-chip${me ? ' me' : ''}" style="--nc:${ERAS[e].accent};--ncrgb:${ERAS[e].rgb}"><i>${ERAS[e].patch}</i>${n}</span>`;
   $('#mTitle').textContent = `${a.name} — ${a.place}`;
-  $('#mDesc').innerHTML = `Ruleset: Patch ${B.patch}. ` + (q.origin === a.era ? 'You entered from this same coordinate.' : `Your Patch ${O.patch} vessel is suspended at ${O.zone} (${O.pos}).`);
+  $('#mDesc').innerHTML = `Ruleset: Patch ${B.patch}. ` + (q.origin === a.era ? S.mSame : S.mSus(O));
   $('#mRos').innerHTML = a.arena
     ? `<div class="m-team"><small>Your team</small>${chip('Vaelen', q.origin, true)}${chip('Kessra Wyn', 3)}${chip('Old Brannoc', 1)}</div>
        <div class="m-team"><small>Opponents</small>${chip('Ilvaire', 1)}${chip('Thessaly Vane', 2)}${chip('Dunmar', 0)}</div>
-       <p>Home era shown beside each name. Six souls from four eras, one ruleset.</p>`
-    : `<div class="m-team"><small>Home eras</small>${a.mix.map((n, e) => chip('× ' + n, e, e === q.origin)).join('')}</div><p>${a.mix.reduce((x, y) => x + y)} souls from four eras, all possessing Patch ${B.patch} vessels.</p>`;
+       <p>${S.mArena}</p>`
+    : `<div class="m-team"><small>Home eras</small>${a.mix.map((n, e) => chip('× ' + n, e, e === q.origin)).join('')}</div><p>${S.mRaid(a.mix.reduce((x, y) => x + y), B.patch)}</p>`;
   $('#mLeave').innerHTML = leaveLabel();
   $('#match').hidden = false; q.mt0 = performance.now();
   clearInterval(q.timer); q.timer = setInterval(() => { $('#mClock').textContent = mmss(performance.now() - q.mt0).padStart(5, '0'); }, 250);
@@ -1311,10 +1868,10 @@ function showMatchUI() {
 function enterMatch() {
   const q = state.q, a = ACTS[q.act], B = ERAS[a.era], O = ERAS[state.era];
   q.origin = state.era; q.status = 'match';
-  plog(`Possessed ${B.patch} ${a.short} Vessel · ${O.patch} suspended at ${O.zone}`);
-  const done = () => { toast(`Possessing your Patch ${B.patch} ${a.short} Vessel. ${a.place}.`, 'gold'); };
+  plog(() => S.logEnter(B, a, O));
+  const done = () => { toast(S.toastEnter(B, a), 'gold'); };
   if (a.era !== state.era) fold(a.era, { kind: 'match', quiet: true, mid: showMatchUI, done,
-    lines: [`Suspending ${O.patch} Vessel at ${O.zone}…`, 'Folding laterally across 5D probability…', `Possessing ${B.patch} ${a.short} Vessel…`] });
+    lines: S.linesEnter(O, B, a) });
   else { showMatchUI(); done(); sync(); }
 }
 function leaveMatch() {
@@ -1322,9 +1879,9 @@ function leaveMatch() {
   const a = ACTS[q.act], B = ERAS[a.era], O = ERAS[q.origin];
   const hide = () => { $('#match').hidden = true; clearInterval(q.timer); };
   const done = () => { q.status = 'idle'; if (state.tour.on && state.tour.step === 3) state.tour.done4 = true;
-    toast(`Snapped back to ${O.name}. Position restored: ${O.zone} (${O.pos}).`, 'gold'); plog(`Snap back to ${O.patch} · position restored`); sync(); };
+    toast(S.toastBack(O), 'gold'); plog(() => S.logBack(O)); sync(); };
   if (q.origin !== state.era) fold(q.origin, { kind: 'snap', quiet: true, mid: hide, done,
-    lines: [`Releasing ${B.patch} ${a.short} Vessel…`, 'Folding laterally across 5D probability…', `Resuming ${O.patch} Vessel at ${O.zone}…`] });
+    lines: S.linesLeave(B, a, O) });
   else { hide(); done(); }
 }
 $('#queue').addEventListener('click', e => {
@@ -1351,35 +1908,51 @@ function setTarget(el, key) {
 }
 function tourRender() {
   const T = state.tour; if (!T.on) return;
+  if (T.autoTo != null && !modal) { if (T.step === T.autoTo - 1) T.step = T.autoTo; T.autoTo = null; }   // narration finished: move on
   const s = T.step, q = state.q, ok = '<span class="ok">✓</span> ';
-  let body = '', target = null, done = false, key = 's' + s;
+  let line = '', target = null, done = false, key = 's' + s;
   if (s === 0) { done = true; target = $('#soul');
-    body = 'This bar is you: name, resonance, currencies, deeds. It is your <b>6D Soul</b>, and it will not reload, flicker or change for the rest of this demo. Right now it is projected into a Patch 3.3.5 vessel wielding the legendary axe <b>Oathrender</b>.'; }
+    line = 's0'; }
   if (s === 1) {
-    if (state.era === 0) { done = true; body = ok + 'Same Soul, different matter. You are now level 60 with a 51-point talent tree and reagents in your bag. The bar at the top never moved.'; }
-    else { target = $('.node[data-era="0"]'); body = 'Click <b>Patch 1.12 · Emberfall</b> on the Phase-Space Navigator. No logout, no character select. Watch the vessel swap its gear, stats, talents and action bar to that era\'s rules.'; }
+    if (state.era === 0) { done = true; line = 's1done'; }
+    else { target = $('.node[data-era="0"]'); line = 's1go'; }
   }
   if (s === 2) {
-    if (T.seen3) { done = true; body = ok + 'That is the whole trick. Power stays in the era that made it; progress stays with you. Fold forward to 11.0 later and the same axe becomes a Legacy Relic: appearance only.'; }
-    else if (state.era >= 2) { target = $('.node[data-era="0"]'); key += 'n'; body = 'Oathrender is only dormant <b>before</b> its own era. Fold back to <b>Patch 1.12</b> to find it in the Era Vault.'; }
-    else { target = itemEl.oathrender; body = 'Find <b>Oathrender</b> in the <b>Era Vault</b> and hover it, or click it for its Temporal Resonance. It has not been forged yet at this coordinate, so it cannot unbalance this era. It is not gone either.'; }
+    if (T.seen3) { done = true; line = 's2done'; }
+    else if (state.era >= 2) { target = $('.node[data-era="0"]'); key += 'n'; line = 's2back'; }
+    else { target = itemEl.oathrender; line = 's2find'; }
   }
   if (s === 3) {
     key += q.status;
-    if (T.done4 && q.status === 'idle') { done = true; body = ok + 'Back exactly where you were, position restored. One identity, every era, nothing fragmented. <b>That is Chrono-Soul.</b>'; }
+    if (T.done4 && q.status === 'idle') { done = true; line = 's3done'; }
     else if (q.status === 'idle') {
-      if (state.era === 1) { target = $('.node[data-era="0"]'); key += 'n'; body = 'You are already standing in 2.4.3. Fold to another era first; the point is to queue from somewhere else.'; }
-      else { target = $('.q-act[data-act="1"]'); body = 'From right here, queue for the <b>3v3 Arena at Patch 2.4.3</b> in the Cross-Phase Queue. Then keep browsing while you wait.'; }
+      if (state.era === 1) { target = $('.node[data-era="0"]'); key += 'n'; line = 's3same'; }
+      else { target = $('.q-act[data-act="1"]'); line = 's3go'; }
     }
-    else if (q.status === 'searching') { target = $('#queue'); body = 'Queued. Nothing about this session changed: same vessel, same bags, same place. Your Soul is waiting in two eras at once.'; }
-    else if (q.status === 'ready') { body = 'Match found. <b>Accept</b> the phase-shift.'; }
-    else { target = $('#mLeave'); body = 'You are now possessing your 2.4.3 arena vessel, with the same Soul bar above. When you are ready, press <b>Leave Match &amp; Snap Back</b>.'; }
+    else if (q.status === 'searching') { target = $('#queue'); line = 's3wait'; }
+    else if (q.status === 'ready') { line = 's3ready'; }
+    else { target = $('#mLeave'); line = 's3leave'; }
   }
-  $('#tourBody').innerHTML = body;
+  $('#tourBody').innerHTML = (done && s > 0 ? ok : '') + S.tour[line];
   $$('#tourSteps li').forEach((li, i) => { li.classList.toggle('cur', i === s); li.classList.toggle('ok', i < s || (i === s && done && s === 3)); });
   $('#tourBack').hidden = s === 0;
   const nx = $('#tourNext'); nx.textContent = s === 3 ? (done ? 'Finish' : 'Skip') : (done ? 'Next' : 'Skip'); nx.classList.toggle('cyan', done);
   setTarget(target, key);
+  if (T.lastStep !== s) { T.lastStep = s; chapter(s); }
+  if (T.lastLine !== line) {
+    T.lastLine = line;
+    if (line === 's3done') SND.play('finale');
+    if (VOICED.has(line)) SND.say(view + '-' + line, { delay: line === 's3ready' ? 900 : line === 's3done' ? 700 : 250, onEnd: () => tourAuto(line) });
+    else SND.hush();
+  }
+}
+// Narrated lines, and the step each one leads into when it finishes with nothing left for the viewer to do.
+const VOICED = new Set(['s0', 's1go', 's1done', 's2find', 's2done', 's3go', 's3wait', 's3ready', 's3leave', 's3done']);
+const TOUR_AUTO = { s0: 1, s1done: 2, s2done: 3 };
+function tourAuto(line) { const T = state.tour; if (!T.on || T.lastLine !== line || TOUR_AUTO[line] == null) return; T.autoTo = TOUR_AUTO[line]; tourRender(); }
+function chapter(s) {
+  const c = $('#chapter'); c.innerHTML = `<small>${S.chapterTag(s + 1)}</small><b>${S.tourSteps[s]}</b>`;
+  c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); SND.play('step');
 }
 function resetDemo() {
   const q = state.q; clearInterval(q.timer); closeModal();
@@ -1390,45 +1963,100 @@ function resetDemo() {
 }
 function tourStart() {
   if (state.folding) return;
-  Object.assign(state.tour, { on: true, step: 0, seen3: false, done4: false, lastKey: '' });
+  Object.assign(state.tour, { on: true, step: 0, seen3: false, done4: false, lastKey: '', lastStep: -1, lastLine: '', autoTo: null });
+  SND.preload(view);
   if (state.era !== 2 || state.q.status !== 'idle') resetDemo();
   $('#tourIdle').hidden = true; $('#tourLive').hidden = false; sync();
 }
-function tourEnd() { state.tour.on = false; setTarget(null); $('#tourIdle').hidden = false; $('#tourLive').hidden = true; }
+function tourEnd() { state.tour.on = false; SND.hush(); setTarget(null); $('#tourIdle').hidden = false; $('#tourLive').hidden = true; }
 $('#tourStart').addEventListener('click', tourStart);
 $('#tourExit').addEventListener('click', tourEnd);
-$('#tourBack').addEventListener('click', () => { if (state.tour.step > 0) { state.tour.step--; tourRender(); } });
+$('#tourBack').addEventListener('click', () => { if (state.tour.step > 0) { state.tour.autoTo = null; state.tour.step--; tourRender(); } });
+$('#voBtn').addEventListener('click', () => {
+  const v = SND.toggleVo(); $('#voBtn').setAttribute('aria-pressed', v);
+  if (v && state.tour.on) { state.tour.lastLine = ''; tourRender(); }
+});
+SND.onVo = speaking => $('#tour').classList.toggle('speaking', speaking);
 $('#tourNext').addEventListener('click', () => {
   const T = state.tour;
-  if (T.step === 3) { tourEnd(); if (T.done4) toast('Tour complete. Everything stays interactive, so keep folding.', 'gold'); return; }
+  if (T.step === 3) { tourEnd(); if (T.done4) toast(S.tourEnd, 'gold'); return; }
   T.step++; tourRender();
 });
 
 /* ================= MOTION PREFERENCE ================= */
 function applyMotion() {
   document.documentElement.classList.toggle('calm', calm());
-  const b = $('#motionBtn'); b.hidden = !REDUCE.matches;
+  const b = $('#motionBtn'); b.hidden = !REDUCE.matches && fullMotion;
   b.textContent = fullMotion ? 'Motion: full' : 'Motion: reduced'; b.setAttribute('aria-pressed', fullMotion);
 }
 $('#motionBtn').addEventListener('click', () => {
-  fullMotion = !fullMotion; store.set('cs-motion', fullMotion ? 'full' : 'os'); applyMotion(); hideTip();
+  fullMotion = !fullMotion; store.set('cs-motion', fullMotion ? 'full' : 'reduced'); applyMotion(); hideTip(); SND.play('toggle', fullMotion);
   if (fullMotion) requestAnimationFrame(frame);
-  toast(fullMotion ? 'Full motion on. Fold to another era to see it.' : 'Reduced motion restored.');
+  toast(fullMotion ? S.motionOn : 'Reduced motion restored.');
 });
+
+/* ================= SOUND SWITCH + interface sounds for every button ================= */
+function paintSound() {
+  const b = $('#soundBtn'), o = SND.isOn();
+  b.innerHTML = ico(o ? 'sound' : 'mute'); b.setAttribute('aria-pressed', o);
+  b.dataset.tt = o ? 'Sound is on: interface sounds, music and tour narration. Click to mute.' : 'Sound is muted. Click to turn it on.';
+}
+$('#soundBtn').addEventListener('click', () => {
+  const o = SND.toggle(); paintSound(); hideTip();
+  if (o && state.tour.on) { state.tour.lastLine = ''; tourRender(); }
+});
+let hoverEl = null;
+document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return;
+  const el = e.target.closest && e.target.closest('button,[data-tip]');
+  if (el && el !== hoverEl && !el.disabled) SND.play('hover');
+  hoverEl = el || null;
+});
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled) SND.play('click'); }, true);
 
 /* ================= INTROSPECTION ================= */
 $('#introBtn').addEventListener('click', () => {
   state.introspect = !state.introspect;
   document.body.classList.toggle('introspect', state.introspect);
-  $('#introBtn').setAttribute('aria-pressed', state.introspect);
-  toast(state.introspect ? 'Introspection on. The interface will explain itself.' : 'Introspection off.');
+  $('#introBtn').setAttribute('aria-pressed', state.introspect); SND.play('toggle', state.introspect);
+  toast(state.introspect ? S.introOn : S.introOff);
 });
+
+/* ================= WORDING SWITCH ================= */
+function applyView(first) {
+  applyViewData();
+  document.documentElement.classList.toggle('plain', view === 'plain');
+  document.title = S.title;
+  $$('[data-s]').forEach(el => { el.innerHTML = S[el.dataset.s]; });
+  $$('[data-stt]').forEach(el => { el.dataset.tt = S[el.dataset.stt]; });
+  for (const id in S.aria) $('#' + id).setAttribute('aria-label', S.aria[id]);
+  $$('#viewSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+  $('#explain').hidden = view !== 'plain';
+  $$('.node').forEach(n => { const E = ERAS[+n.dataset.era]; $('.nl b', n).textContent = E.name; $('.nl small', n).textContent = E.sub; });
+  buildTourSteps();
+  if (first) return;
+  const wasReady = modal && state.q.status === 'ready';
+  hideTip(); if (modal) closeModal();
+  renderLog(); state.tour.lastLine = '';   // the tour repeats its current line in the new wording
+  if (state.tour.on) SND.preload(view);
+  applyEra(true);
+  if (state.q.status === 'match') { const mt = state.q.mt0; showMatchUI(); state.q.mt0 = mt; }
+  sync();
+  if (wasReady) showReady();
+}
+$('#viewSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-view]'); if (!b || b.dataset.view === view || state.folding) return;
+  view = b.dataset.view; store.set('cs-view', view); applyView(); SND.play('lens'); toast(S.viewToast, 'gold');
+});
+function setExplain(shut) { $('#explain').classList.toggle('shut', shut); const t = $('#exToggle'); t.textContent = shut ? 'Show' : 'Hide'; t.setAttribute('aria-expanded', !shut); }
+$('#exToggle').addEventListener('click', () => { const shut = !$('#explain').classList.contains('shut'); setExplain(shut); store.set('cs-explain', shut ? 'shut' : 'open'); });
+setExplain(store.get('cs-explain') === 'shut');
 
 /* ================= SYNC (after any state change) ================= */
 function sync() {
   const inMatch = state.q.status === 'match';
   $$('.node').forEach(n => { const i = +n.dataset.era; n.classList.toggle('locked', inMatch); n.classList.toggle('sus', inMatch && i === state.q.origin && i !== state.era);
-    if (inMatch && i === state.q.origin && i !== state.era) n.querySelector('em').textContent = '❙❙ Suspended'; else n.querySelector('em').textContent = i === state.era ? '◆ Anchored' : 'Fold here'; });
+    if (inMatch && i === state.q.origin && i !== state.era) n.querySelector('em').textContent = S.nodeSus; else n.querySelector('em').textContent = i === state.era ? S.nodeHere : S.nodeGo; });
   renderQueue(); tourRender();
 }
 
@@ -1462,8 +2090,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !c
 new ResizeObserver(() => document.documentElement.style.setProperty('--hh', $('#soul').offsetHeight + 'px')).observe($('#soul'));
 setInterval(() => { $('#sessClock').textContent = clock(performance.now() - t0); }, 1000);
 applyMotion(); sizeBg(); requestAnimationFrame(frame);
-applyEra(true); sync();
-plog('Soul anchored · Patch 3.3.5 · session start');
+applyView(true); applyEra(true); sync();
+plog(() => S.bootLog);
+if (/[?&]debug\b/.test(location.search)) window.CS = { SND, state };   // console access for tuning: open the page with ?debug
+$('#voBtn').setAttribute('aria-pressed', SND.voIsOn()); paintSound();
 })();
 </script>
 </body>
