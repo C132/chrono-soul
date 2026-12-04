@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHRONO-SOUL · Phase-Space MMO Architecture (UX Prototype)</title>
+<meta name="description" content="Interactive UX prototype: one persistent 6D Soul, era-native 3D vessels, phase-locked inventory and cross-era queueing for a long-running MMO.">
+<meta name="theme-color" content="#0a0b10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpolygon points='24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5' fill='%230a0b10' stroke='%23d4af37' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='6' fill='%2300f0ff'/%3E%3C/svg%3E">
+<style>
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{
+  --bg:#0a0b10;--cyan:#00f0ff;--gold:#d4af37;--ink:#e9edf5;--mute:#98a2b6;--dim:#667089;
+  --line:rgba(150,180,230,.14);--hh:66px;--slot:54px;
+  --fd:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",P052,Georgia,serif;
+  --fu:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fm:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--ink);font:14px/1.45 var(--fu);overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{min-height:100vh;overflow-x:clip;background:
+  radial-gradient(1100px 560px at 12% -8%,rgba(0,240,255,.09),transparent 62%),
+  radial-gradient(900px 520px at 96% 6%,rgba(212,175,55,.08),transparent 60%),var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+ul,ol{list-style:none;padding:0}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.gridfx{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(120,170,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,170,255,.05) 1px,transparent 1px);
+  background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 38%,#000 15%,transparent 78%);mask-image:radial-gradient(ellipse 85% 75% at 50% 38%,#000 15%,transparent 78%)}
+.ico{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.eyebrow{font:600 10px/1.2 var(--fm);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;border-radius:9px;font:600 12.5px/1 var(--fu);letter-spacing:.03em;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);transition:transform .12s,box-shadow .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.cyan{border-color:rgba(0,240,255,.55);color:#dffcff;background:linear-gradient(180deg,rgba(0,240,255,.22),rgba(0,240,255,.07));box-shadow:0 0 18px -6px var(--cyan)}
+.btn.cyan:hover{box-shadow:0 0 26px -4px var(--cyan)}
+.btn.gold{border-color:rgba(212,175,55,.75);color:#fff3cf;background:linear-gradient(180deg,rgba(212,175,55,.36),rgba(212,175,55,.1));box-shadow:0 0 20px -6px var(--gold)}
+.btn.gold:hover{box-shadow:0 0 30px -4px var(--gold)}
+.btn.big{padding:13px 22px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.btn .ico{width:15px;height:15px}
+
+/* ---------- 6D soul header ---------- */
+.soul{position:sticky;top:0;z-index:70;background:linear-gradient(180deg,rgba(10,11,16,.96),rgba(10,11,16,.86));
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(212,175,55,.26);box-shadow:0 14px 44px -22px rgba(0,240,255,.45)}
+.soul::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan) 30%,var(--gold) 70%,transparent);opacity:.75}
+.soul-in{max-width:1360px;margin:0 auto;padding:9px 20px;display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap}
+.brand{display:grid;line-height:1.1;padding-right:20px;border-right:1px solid var(--line)}
+.brand b{font:700 15px var(--fd);letter-spacing:.26em;background:linear-gradient(90deg,#fff,var(--cyan) 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{font:9.5px var(--fm);letter-spacing:.12em;color:var(--dim);text-transform:uppercase;margin-top:3px}
+.ident{display:flex;align-items:center;gap:11px;border-radius:10px}
+.sigil{width:46px;height:46px;flex:none;filter:drop-shadow(0 0 10px rgba(0,240,255,.5))}
+.sigil svg{width:100%;height:100%;overflow:visible}
+.sg-hex{fill:rgba(212,175,55,.08);stroke:var(--gold);stroke-width:1.6}
+.sg-rot{transform-origin:24px 24px;animation:rot 26s linear infinite}
+.sg-rot polygon{fill:none;stroke:var(--cyan);stroke-width:1.1;opacity:.85}
+.sg-core{fill:#fff;filter:drop-shadow(0 0 4px var(--cyan));animation:breathe 3.2s ease-in-out infinite}
+.who{display:grid;line-height:1.15}
+.who small{font:600 9.5px var(--fm);letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.who b{font:600 19px var(--fd);letter-spacing:.02em}
+.who em{font:italic 12px var(--fd);color:var(--mute)}
+.hstat{display:grid;line-height:1.2;border-radius:8px}
+.hstat small{font:600 9.5px var(--fm);letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.hstat b{font:600 16px var(--fd);font-variant-numeric:tabular-nums}
+.hstat i{font:normal 10.5px var(--fm);color:var(--dim)}
+.reson{min-width:118px}
+.reson b span{font:11px var(--fm);color:var(--mute);margin-left:6px}
+.rbar{height:3px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:4px;overflow:hidden}
+.rbar i{display:block;height:100%;width:62%;background:linear-gradient(90deg,var(--cyan),var(--gold))}
+.cur{display:flex;align-items:center;gap:9px;border-radius:8px}
+.cur .coin{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}
+.cur .coin .ico{width:16px;height:16px}
+.coin.bronze{color:#e0a36a;background:radial-gradient(circle at 35% 30%,rgba(224,163,106,.45),rgba(224,163,106,.08));border:1px solid rgba(224,163,106,.6)}
+.coin.echo{color:#c7b3ff;background:radial-gradient(circle at 35% 30%,rgba(199,179,255,.45),rgba(199,179,255,.08));border:1px solid rgba(199,179,255,.6)}
+.hbtns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+#introBtn[aria-pressed="true"]{border-color:var(--cyan);background:rgba(0,240,255,.16);color:#dffcff;box-shadow:0 0 22px -6px var(--cyan)}
+.qchip{position:absolute;right:20px;top:calc(100% + 8px);display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font:600 11px var(--fm);letter-spacing:.04em;
+  background:rgba(10,12,20,.92);border:1px solid rgba(0,240,255,.5);color:#cffbff;box-shadow:0 0 22px -6px var(--cyan)}
+.qchip[hidden]{display:none}
+.qchip i{width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:blink 1s ease-in-out infinite}
+.qchip.in-match{border-color:rgba(212,175,55,.7);color:#fff0c2;box-shadow:0 0 22px -6px var(--gold)}
+.qchip.in-match i{background:var(--gold)}
+.soul .inote{max-width:1360px;margin-left:auto;margin-right:auto;padding:0 20px}
+
+/* ---------- introspection notes ---------- */
+.inote{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s ease,opacity .3s,margin .35s}
+.inote>div{overflow:hidden;min-height:0}
+.inote p{border-left:2px solid var(--cyan);padding:7px 12px;background:linear-gradient(90deg,rgba(0,240,255,.09),transparent 85%);font:italic 13px/1.5 var(--fd);color:#c9f6fb;border-radius:0 8px 8px 0}
+.inote p::before{content:"Introspection · ";font:600 9.5px var(--fm);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+body.introspect .inote{grid-template-rows:1fr;opacity:1;margin-top:10px}
+body.introspect .soul .inote{margin-top:0;margin-bottom:9px}
+
+/* ---------- world ---------- */
+#world{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding:12px 20px 26px;--era:#9fd8ff;--era-rgb:159,216,255}
+.beam{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 2px 12px;font:11.5px var(--fm);color:var(--mute);min-height:34px}
+.beam .tag{font-weight:600;letter-spacing:.18em;color:var(--gold)}
+.beam-line{flex:0 0 70px;height:1px;background:repeating-linear-gradient(90deg,var(--cyan) 0 6px,transparent 6px 12px);animation:dash 1.2s linear infinite;opacity:.8}
+.beam b{font:600 13px var(--fd);color:var(--era);letter-spacing:.03em;transition:color .5s}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.col-right{display:grid;gap:16px;grid-template-rows:1fr auto;min-width:0}
+.panel{position:relative;min-width:0;padding:16px 18px 18px;border-radius:14px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(24,28,43,.74),rgba(12,14,22,.7));
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 60px -30px rgba(0,0,0,.9)}
+.panel::before,.panel::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;opacity:.9}
+.panel::before{left:-1px;top:-1px;border-left:1.5px solid var(--cyan);border-top:1.5px solid var(--cyan);border-radius:14px 0 0 0}
+.panel::after{right:-1px;bottom:-1px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);border-radius:0 0 14px 0}
+.ph{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:10px}
+.ph h2{font:600 19px/1.15 var(--fd);letter-spacing:.01em}
+.ph .meta{margin-left:auto;font:11px var(--fm);color:var(--mute)}
+.fineprint{margin-top:18px;text-align:center;font:11px var(--fm);color:var(--dim);letter-spacing:.04em}
+
+/* ---------- navigator ---------- */
+.graph{position:relative;height:214px;margin:2px 4px 0}
+.g-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.g-svg path{fill:none;vector-effect:non-scaling-stroke}
+.g-glow{stroke:rgba(0,240,255,.16);stroke-width:9}
+.g-line{stroke:rgba(0,240,255,.6);stroke-width:1.6}
+.g-flow{stroke:#fff;stroke-width:1.6;stroke-dasharray:3 46;stroke-linecap:round;opacity:.75;animation:flow 5s linear infinite}
+.g-branch{stroke:rgba(150,180,230,.3);stroke-width:1;stroke-dasharray:3 5}
+.g-arc{stroke:var(--gold);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;filter:drop-shadow(0 0 6px var(--gold))}
+.g-arc.draw{animation:arc var(--D,1.5s) ease both}
+.g-ghost{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;font:9.5px var(--fm);letter-spacing:.08em;color:var(--dim);white-space:nowrap;cursor:help}
+.g-ghost::before{content:"";width:9px;height:9px;border-radius:50%;border:1px dashed rgba(150,180,230,.6)}
+.node{position:absolute;transform:translate(-50%,-24px);display:grid;justify-items:center;gap:7px;width:150px;text-align:center;z-index:2;border-radius:12px}
+.orb{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--fm);color:var(--nc);
+  background:radial-gradient(circle at 50% 32%,rgba(var(--ncrgb),.38),#0b0d15 72%);border:1.5px solid rgba(var(--ncrgb),.75);
+  box-shadow:0 0 0 4px rgba(var(--ncrgb),.08),0 0 22px rgba(var(--ncrgb),.35);transition:transform .2s,box-shadow .25s,border-color .25s}
+.node:hover .orb,.node:focus-visible .orb{transform:scale(1.13);box-shadow:0 0 0 6px rgba(var(--ncrgb),.16),0 0 36px rgba(var(--ncrgb),.65)}
+.node.on .orb{border-color:var(--gold);color:#fff;box-shadow:0 0 0 4px rgba(212,175,55,.2),0 0 34px rgba(var(--ncrgb),.7)}
+.nl{display:grid;gap:1px;line-height:1.2}
+.nl b{font:600 13.5px var(--fd)}
+.nl small{font:10.5px var(--fu);color:var(--mute)}
+.nl em{font:600 9px var(--fm);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:3px;transition:color .2s}
+.node:hover .nl em{color:var(--cyan)}
+.node.on .nl em{color:var(--gold)}
+.node.locked{cursor:not-allowed}
+.node.locked:not(.on) .orb{filter:saturate(.3);opacity:.6}
+.node.sus .nl em{color:#ffb86b}
+.marker{position:absolute;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;pointer-events:none;z-index:1}
+.marker::before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(212,175,55,.9);animation:rot 10s linear infinite}
+.marker i{position:absolute;inset:0;animation:rot 3.2s linear infinite}
+.marker i::after{content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px var(--cyan)}
+
+/* ---------- era card ---------- */
+.era{display:flex;flex-direction:column}
+.era h3{font:600 24px/1.1 var(--fd);color:var(--ec,var(--era));transition:color .3s}
+.ec-sub{font:11px var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:4px 0 8px}
+.ec-blurb{font:italic 13.5px/1.5 var(--fd);color:#cdd5e4;min-height:3em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips li{padding:4px 9px;border-radius:999px;font:600 11px var(--fu);border:1px solid rgba(var(--ecrgb,var(--era-rgb)),.45);background:rgba(var(--ecrgb,var(--era-rgb)),.1);color:#eef3fb}
+.plog{margin-top:auto;padding-top:12px}
+.plog ol{margin-top:6px;display:grid;gap:3px;font:11px/1.4 var(--fm);color:var(--mute)}
+.plog li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plog li:first-child{color:#dfe6f2}
+.plog time{color:var(--dim);margin-right:8px}
+
+/* ---------- vessel ---------- */
+.vessel{transition:border-color .5s}
+.vessel .ph h2{color:var(--era);transition:color .5s}
+.vessel.hit{animation:hit .7s ease}
+.doll{display:grid;grid-template-columns:1fr 160px 1fr;gap:10px;align-items:center;padding:2px 0}
+.dcol{display:grid;gap:18px}
+.dslot{display:flex;align-items:center;gap:11px;min-width:0}
+.dcol.r .dslot{flex-direction:row-reverse;text-align:right}
+.dtile{width:var(--slot);height:var(--slot);flex:none;border-radius:10px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.12)}
+.dtext{min-width:0;display:grid;gap:1px}
+.dtext small{font:600 9.5px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.dtext b{font:600 13.5px/1.2 var(--fd);color:var(--rc)}
+.dtext i{font:normal 11.5px var(--fu);color:var(--mute)}
+.dtext i.mog{color:#c7b3ff}
+.figure{position:relative;height:214px;display:grid;place-items:center;color:var(--era);transition:color .5s}
+.figure::before{content:"";position:absolute;inset:8px 0 0;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--era-rgb),.24),transparent 72%);transition:background .5s}
+.figure::after{content:"";position:absolute;left:50%;bottom:6px;width:120px;height:18px;margin-left:-60px;border-radius:50%;border:1px solid rgba(var(--era-rgb),.5);box-shadow:0 0 18px rgba(var(--era-rgb),.4),inset 0 0 12px rgba(var(--era-rgb),.3)}
+.fig{position:relative;height:180px;filter:drop-shadow(0 0 10px rgba(var(--era-rgb),.5));z-index:1}
+.vessel.hit .fig{animation:mat .8s ease both}
+.thread{position:absolute;left:50%;top:-18px;width:1px;height:44px;background:repeating-linear-gradient(180deg,var(--cyan) 0 4px,transparent 4px 9px);animation:dashv 1s linear infinite;opacity:.9}
+.figweapon{position:absolute;left:calc(50% + 18px);top:44px;width:62px;height:62px;display:grid;place-items:center;color:var(--rc);transform:rotate(8deg);filter:drop-shadow(0 0 10px rgba(var(--rcrgb),.8));z-index:2}
+.figweapon .ico{width:100%;height:100%;stroke-width:1.2}
+.figcap{position:absolute;left:0;right:0;bottom:-8px;text-align:center;font:600 10px var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);z-index:2}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px}
+.stat{padding:9px 10px 8px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:grid;gap:2px;align-content:start}
+.stat small{font:600 9.5px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.stat b{font:600 20px/1.1 var(--fd);font-variant-numeric:tabular-nums;color:#fff}
+.stat i{font:normal 10.5px/1.25 var(--fu);color:var(--dim)}
+.stat.na b{color:var(--dim)}
+.lower{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+.talents{padding:11px 12px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+.t-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.t-head b{font:600 15px var(--fd);color:var(--era);transition:color .5s}
+.t-head #tPts{margin-left:auto;font:11px var(--fm);color:var(--mute)}
+.t-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 18px;margin-top:8px;align-items:start}
+.t-trees{display:grid;gap:6px}
+.tree{display:grid;grid-template-columns:78px 1fr 24px;align-items:center;gap:8px;font:12px var(--fu);color:#d5dcea}
+.tbar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.tbar b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,rgba(var(--era-rgb),.5),var(--era));transition:width .7s cubic-bezier(.2,.8,.2,1),background .5s}
+.tree em{font:600 12px var(--fm);font-style:normal;text-align:right;color:#fff}
+.t-keys{display:flex;flex-wrap:wrap;gap:6px}
+.t-keys li{padding:3px 8px;border-radius:6px;font:11.5px var(--fu);background:rgba(var(--era-rgb),.1);border:1px solid rgba(var(--era-rgb),.35)}
+.t-note{grid-column:1/-1;font:11.5px/1.45 var(--fu);color:var(--mute)}
+.abar-wrap{position:relative}
+.abar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;padding:9px;border-radius:12px;background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.2));border:1px solid var(--line)}
+.act{position:relative;aspect-ratio:1;border-radius:9px;display:grid;place-items:center;color:var(--era);overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,rgba(var(--era-rgb),.26),rgba(10,12,20,.92) 75%);border:1px solid rgba(var(--era-rgb),.5);
+  box-shadow:inset 0 0 10px rgba(var(--era-rgb),.15);transition:transform .12s,box-shadow .2s,border-color .2s}
+.act:hover{transform:translateY(-2px);box-shadow:inset 0 0 14px rgba(var(--era-rgb),.3),0 6px 16px -6px rgba(var(--era-rgb),.7)}
+.act:active{transform:scale(.93)}
+.act kbd{position:absolute;left:4px;top:3px;font:600 9px var(--fm);color:rgba(255,255,255,.75)}
+.act em{position:absolute;right:4px;bottom:2px;font:normal 10px var(--fm);color:#ffb86b}
+.act.granted{color:#ff8a1f;border-color:rgba(255,138,31,.7);background:radial-gradient(circle at 50% 30%,rgba(255,138,31,.3),rgba(10,12,20,.92) 75%)}
+.act.locked{color:var(--dim);border:1px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.02);box-shadow:none;cursor:default}
+.act.locked:hover{transform:none;box-shadow:none}
+.act.locked .ico{width:36%;height:36%;opacity:.6}
+.act.flip{animation:flip .5s cubic-bezier(.2,.8,.2,1) both}
+.act .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.72) var(--a),transparent 0);opacity:0;pointer-events:none}
+.act.cool .cd{opacity:1;animation:cool 1.5s linear both}
+.floaty{position:absolute;left:0;top:-6px;transform:translateX(-50%);font:600 12px var(--fd);color:#fff;text-shadow:0 0 10px var(--era),0 1px 2px #000;white-space:nowrap;pointer-events:none;animation:floaty 1.1s ease-out both;z-index:5}
+.floaty small{display:block;font:600 10px var(--fm);color:#ffb86b;text-align:center}
+
+/* ---------- items / inventory ---------- */
+.r-legendary{--rc:#ff8a1f;--rcrgb:255,138,31}.r-epic{--rc:#b57bff;--rcrgb:181,123,255}.r-rare{--rc:#4aa8ff;--rcrgb:74,168,255}
+.r-uncommon{--rc:#4fd18b;--rcrgb:79,209,139}.r-common{--rc:#cfd5e1;--rcrgb:207,213,225}.r-soul{--rc:#f3dd8e;--rcrgb:212,175,55}
+.rc{color:var(--rc)}
+.item{position:relative;width:var(--slot);height:var(--slot);border-radius:10px;display:grid;place-items:center;color:var(--rc);
+  background:radial-gradient(circle at 50% 32%,rgba(var(--rcrgb),.24),rgba(10,12,20,.94) 72%);border:1px solid rgba(var(--rcrgb),.6);
+  box-shadow:inset 0 0 12px rgba(var(--rcrgb),.18),0 2px 6px rgba(0,0,0,.5);transition:transform .15s,box-shadow .2s}
+.item:hover{transform:translateY(-2px) scale(1.05);z-index:3;box-shadow:inset 0 0 16px rgba(var(--rcrgb),.35),0 8px 18px -6px rgba(var(--rcrgb),.8)}
+.it-ico{display:grid;place-items:center;width:100%;height:100%;transition:opacity .3s}
+.it-stack{position:absolute;right:4px;top:2px;font:700 10px var(--fm);color:#fff;text-shadow:0 1px 2px #000}
+.it-badge{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);font:700 7.5px/1 var(--fm);letter-spacing:.1em;padding:2px 4px;border-radius:4px;background:#0c0e16;border:1px solid currentColor;white-space:nowrap}
+.it-badge:empty{display:none}
+.item.s-equipped{box-shadow:inset 0 0 14px rgba(var(--rcrgb),.38),0 0 0 1px rgba(var(--rcrgb),.5),0 0 18px rgba(var(--rcrgb),.4)}
+.item.r-legendary.s-equipped,.item.r-legendary.s-active{animation:legglow 2.4s ease-in-out infinite}
+.item.s-relic{--rc:#939cb0;--rcrgb:147,156,176;background:linear-gradient(180deg,rgba(60,66,82,.5),rgba(14,16,24,.95))}
+.item.s-relic .it-ico{opacity:.75}
+.item.s-dormant{border-style:dashed;border-color:rgba(var(--rcrgb),.45);box-shadow:none;
+  background:repeating-linear-gradient(135deg,rgba(var(--rcrgb),.07) 0 5px,transparent 5px 11px),rgba(10,12,20,.45)}
+.item.s-dormant .it-ico{opacity:.32}
+.item.s-dormant:hover .it-ico{opacity:.75}
+.item.s-dormant .it-badge{color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.3)}
+.item.s-soul{border:1.5px solid transparent;background:radial-gradient(circle at 50% 32%,rgba(212,175,55,.3),#0d1019 72%) padding-box,conic-gradient(from var(--a),var(--cyan),var(--gold),var(--cyan),var(--gold),var(--cyan)) border-box;animation:spinA 7s linear infinite;box-shadow:0 0 16px rgba(0,240,255,.22)}
+.item.s-soul .it-badge{color:var(--cyan)}
+.item.mat{animation:mat2 .4s ease both}
+.item.landed{animation:landed .5s ease}
+.item.ghost{transition:none}
+#fly{position:absolute;left:0;top:0;width:0;height:0;z-index:65}
+.inv{display:flex;flex-direction:column}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font:11px var(--fu);color:var(--mute);margin-bottom:6px}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.legend .l1::before{background:#b57bff}.legend .l2::before{background:#939cb0}.legend .l3::before{border:1px dashed #b9c2d6}.legend .l4::before{background:linear-gradient(135deg,var(--cyan),var(--gold))}
+.sec{margin-top:12px}
+.sec-h{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.sec-h b{font:600 13.5px var(--fd)}
+.sec-h small{font:11px var(--fu);color:var(--mute)}
+.sec-h em{margin-left:auto;font:600 10.5px var(--fm);font-style:normal;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(6,var(--slot));gap:13px 10px;padding-bottom:6px}
+.empty{width:var(--slot);height:var(--slot);border-radius:10px;background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.06)}
+.vault .empty{border-style:dashed}
+.sec.vault{padding:10px 12px 8px;margin-left:-12px;margin-right:-12px;border-radius:12px;background:linear-gradient(180deg,rgba(120,150,220,.06),rgba(120,150,220,.015));border:1px dashed rgba(150,180,230,.22)}
+.vault-note{font:italic 12.5px var(--fd);color:var(--mute);margin-top:4px}
+.sec.soulsec .sec-h b{background:linear-gradient(90deg,var(--cyan),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- queue ---------- */
+.queue .ph{margin-bottom:6px}
+.qdot{width:8px;height:8px;border-radius:50%;background:var(--dim);align-self:center}
+.queue[data-status="searching"] .qdot{background:var(--cyan);animation:blink 1s infinite}
+.queue[data-status="ready"] .qdot,.queue[data-status="match"] .qdot{background:var(--gold);animation:blink .6s infinite}
+.q-lead{font:12.5px/1.45 var(--fu);color:var(--mute)}
+.q-list{display:grid;gap:7px;margin-top:10px}
+.q-act{display:flex;align-items:center;gap:11px;width:100%;padding:8px 10px;border-radius:10px;text-align:left;border:1px solid rgba(var(--ncrgb),.3);
+  background:linear-gradient(90deg,rgba(var(--ncrgb),.12),rgba(255,255,255,.02));transition:transform .12s,border-color .2s,box-shadow .2s}
+.q-act:hover{border-color:rgba(var(--ncrgb),.8);box-shadow:0 0 20px -8px var(--nc);transform:translateX(2px)}
+.q-ico{width:34px;height:34px;flex:none;border-radius:8px;display:grid;place-items:center;color:var(--nc);background:rgba(var(--ncrgb),.14);border:1px solid rgba(var(--ncrgb),.4)}
+.q-t{display:grid;line-height:1.25;min-width:0;flex:1}
+.q-t b{font:600 13.5px var(--fd)}
+.q-t small,.q-t span{font:11px var(--fu);color:var(--mute)}
+.q-t small.up{font:600 9.5px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.q-go{font:600 10.5px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--nc);padding:5px 9px;border-radius:6px;border:1px solid rgba(var(--ncrgb),.5)}
+.q-live{display:flex;align-items:center;gap:12px;margin-top:4px}
+.q-orbit{position:relative;width:38px;height:38px;flex:none}
+.q-orbit i{position:absolute;inset:0;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--cyan);animation:rot 1.1s linear infinite}
+.q-orbit i+i{inset:7px;border-top-color:var(--gold);animation-duration:1.7s;animation-direction:reverse}
+.q-time{font:600 18px var(--fm);font-variant-numeric:tabular-nums;color:#fff}
+.q-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0}
+.q-bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .12s linear}
+.queue .btn{margin-top:10px;width:100%}
+
+/* ---------- match banner ---------- */
+.match{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) auto;gap:14px 22px;align-items:center;margin-bottom:16px;border-color:rgba(212,175,55,.5);
+  background:linear-gradient(100deg,rgba(212,175,55,.16),rgba(18,20,32,.8) 45%,rgba(0,240,255,.08));animation:slidein .5s ease both}
+.match[hidden]{display:none}
+.match h3{font:600 20px/1.15 var(--fd);margin:3px 0}
+.match p{font:12px/1.45 var(--fu);color:var(--mute)}
+.m-ros{display:grid;gap:7px}
+.m-team{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.m-team small{font:600 9.5px var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);width:64px}
+.m-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:999px;font:12px var(--fu);background:rgba(255,255,255,.05);border:1px solid rgba(var(--ncrgb),.45)}
+.m-chip i{font:600 9.5px var(--fm);font-style:normal;padding:2px 5px;border-radius:999px;background:rgba(var(--ncrgb),.2);color:var(--nc)}
+.m-chip.me{border-color:var(--gold);background:rgba(212,175,55,.14)}
+.m-r{display:grid;gap:8px;justify-items:end}
+.m-clock{font:600 22px var(--fm);font-variant-numeric:tabular-nums}
+
+/* ---------- tour ---------- */
+.tour{position:sticky;bottom:0;z-index:40;background:linear-gradient(180deg,rgba(12,14,22,.9),rgba(8,9,14,.97));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(0,240,255,.3);box-shadow:0 -14px 40px -20px rgba(0,240,255,.4)}
+.tour-in{max-width:1360px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;min-height:58px}
+.tour-idle{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;width:100%}
+.tour-idle b{font:600 15px var(--fd)}
+.tour-idle .td{color:var(--mute);font-size:12.5px}
+.tour-idle .btn{margin-left:auto}
+.tg{color:var(--gold);font-size:16px}
+.tour-live{display:flex;align-items:center;gap:10px 20px;width:100%;flex-wrap:wrap}
+.tour [hidden]{display:none!important}
+.steps{display:flex;gap:6px}
+.steps li{display:flex;align-items:center;gap:7px;padding:5px 10px 5px 5px;border-radius:999px;border:1px solid var(--line);font:600 11px var(--fu);color:var(--dim);white-space:nowrap}
+.steps li b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 10.5px var(--fm);background:rgba(255,255,255,.07)}
+.steps li.cur{border-color:var(--cyan);color:#fff;background:rgba(0,240,255,.1)}
+.steps li.cur b{background:var(--cyan);color:#001318}
+.steps li.ok{color:var(--gold);border-color:rgba(212,175,55,.45)}
+.steps li.ok b{background:var(--gold);color:#1a1300}
+.tour-copy{flex:1 1 380px;min-width:0}
+.tour-copy p{font:13.5px/1.5 var(--fu);color:#dbe3f0}
+.tour-copy p b{color:#fff}
+.tour-copy p .ok{color:var(--gold);font-weight:700}
+.tour-ctl{display:flex;gap:8px;align-items:center}
+.tour-target{outline:2px solid var(--gold)!important;outline-offset:5px;border-radius:12px;animation:tpulse 1.4s ease-in-out infinite!important}
+.soul.tour-target{outline-offset:-3px;border-radius:0}
+
+/* ---------- fold overlay ---------- */
+#fold{position:fixed;inset:var(--hh) 0 0 0;z-index:60;display:none;overflow:hidden;--fx:50%;--fy:40%}
+#fold.on{display:block}
+#fold::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 95% at var(--fx) var(--fy),transparent 0,rgba(4,6,12,.66) 72%);animation:vig var(--D) ease both}
+.ring{position:absolute;left:var(--fx);top:var(--fy);width:44px;height:44px;margin:-22px;border-radius:50%;border:1.5px solid rgba(0,240,255,.9);
+  box-shadow:0 0 24px rgba(0,240,255,.6),inset 0 0 14px rgba(0,240,255,.4);animation:ring calc(var(--D)*.8) cubic-bezier(.15,.7,.2,1) both}
+.ring:nth-child(2){animation-delay:calc(var(--D)*.1);border-color:rgba(212,175,55,.9);box-shadow:0 0 24px rgba(212,175,55,.6),inset 0 0 14px rgba(212,175,55,.4)}
+.ring:nth-child(3){animation-delay:calc(var(--D)*.22)}
+.crease{position:absolute;top:-10%;bottom:-10%;left:0;width:62%;mix-blend-mode:screen;
+  background:linear-gradient(90deg,transparent,rgba(0,240,255,.05) 22%,rgba(0,240,255,.34) 44%,rgba(255,255,255,.85) 50%,rgba(255,70,170,.3) 56%,rgba(255,70,170,.04) 78%,transparent);
+  animation:crease var(--D) cubic-bezier(.7,0,.3,1) both}
+.crease.b{width:26%;animation-delay:calc(var(--D)*.1);opacity:.7;
+  background:linear-gradient(90deg,transparent,rgba(212,175,55,.5) 48%,#fff 50%,rgba(212,175,55,.5) 52%,transparent)}
+#fold[data-dir="-1"] .crease{animation-name:creaseR}
+.foldlog{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));padding:18px 20px 16px;border-radius:14px;
+  background:rgba(8,10,17,.86);border:1px solid rgba(0,240,255,.45);box-shadow:0 0 60px -10px rgba(0,240,255,.55),inset 0 0 30px rgba(0,240,255,.06);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:logpop var(--D) ease both}
+.fl-route{display:flex;align-items:center;gap:14px;margin:6px 0 12px;font:700 26px var(--fm);letter-spacing:.02em}
+.fl-route b:first-child{color:var(--mute)}
+.fl-route b:last-child{color:#fff;text-shadow:0 0 14px var(--cyan)}
+.fl-arrow{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,transparent 8px 14px);animation:dash .35s linear infinite;position:relative}
+.fl-arrow::after{content:"";position:absolute;right:-2px;top:-4px;border-left:9px solid var(--gold);border-top:5px solid transparent;border-bottom:5px solid transparent}
+#fold[data-dir="-1"] .fl-arrow{animation-direction:normal}
+.foldlog ol{display:grid;gap:5px;font:12.5px/1.4 var(--fm);color:#cfe9ee;min-height:66px}
+.foldlog li{opacity:0;transform:translateX(-8px);transition:opacity .2s,transform .2s;display:flex;gap:8px}
+.foldlog li::before{content:"›";color:var(--cyan)}
+.foldlog li.in{opacity:1;transform:none}
+.foldlog li.done{color:var(--dim)}
+.foldlog li.done::before{content:"✓";color:var(--gold)}
+.wave{display:flex;align-items:center;gap:3px;height:26px;margin-top:10px}
+.wave i{flex:1;height:100%;border-radius:2px;background:linear-gradient(180deg,var(--cyan),var(--gold));transform:scaleY(.1);animation:wave calc(var(--D)*.28) ease-in-out infinite alternate}
+.fl-bar{height:2px;background:rgba(255,255,255,.1);margin-top:10px;overflow:hidden;border-radius:2px}
+.fl-bar b{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));transform-origin:0 50%;animation:fill var(--D) linear both}
+body.folding #world{animation:warp var(--D,1.5s) cubic-bezier(.5,0,.5,1) both;transform-origin:50% 340px;pointer-events:none}
+
+/* ---------- tooltip / toast / modal ---------- */
+#tip{position:fixed;z-index:100;left:0;top:0;width:290px;max-width:calc(100vw - 16px);padding:12px 13px;border-radius:11px;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);
+  background:rgba(9,11,18,.96);border:1px solid rgba(var(--rcrgb,150,180,230),.6);box-shadow:0 16px 40px -10px #000,0 0 26px -12px rgba(var(--rcrgb,0,240,255),1);transition:opacity .14s,transform .14s}
+#tip.on{opacity:1;visibility:visible;transform:none}
+.tt-name{font:600 15.5px/1.2 var(--fd);color:var(--rc,#fff)}
+.tt-kind{font:11.5px var(--fu);color:var(--mute);margin-top:2px}
+.tt-state{margin-top:9px;padding:7px 9px;border-radius:8px;font:12px/1.4 var(--fu);border:1px solid;display:grid;gap:2px}
+.tt-state b{font:700 9.5px var(--fm);letter-spacing:.14em;text-transform:uppercase}
+.tt-state span{color:#dce3ef}
+.s-equipped.tt-state,.s-active.tt-state{border-color:rgba(79,209,139,.5);background:rgba(79,209,139,.09)}.s-equipped.tt-state b,.s-active.tt-state b{color:#4fd18b}
+.s-dormant.tt-state{border-color:rgba(150,180,230,.45);border-style:dashed;background:rgba(150,180,230,.07)}.s-dormant.tt-state b{color:#b9c8e6}
+.s-relic.tt-state{border-color:rgba(255,184,107,.45);background:rgba(255,184,107,.07)}.s-relic.tt-state b{color:#ffb86b}
+.s-soul.tt-state{border-color:rgba(0,240,255,.5);background:linear-gradient(90deg,rgba(0,240,255,.1),rgba(212,175,55,.1))}.s-soul.tt-state b{color:var(--cyan)}
+.tt-stats{margin-top:9px;display:grid;gap:1px;font:12.5px var(--fu);color:#eef2f8}
+.tt-stats.nulled{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.tt-effect{margin-top:7px;font:12.5px/1.4 var(--fu);color:#6fe39b}
+.tt-effect.nulled{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.tt-desc{margin-top:7px;font:12.5px/1.45 var(--fu);color:#dce3ef}
+.tt-flavor{margin-top:8px;font:italic 12.5px/1.4 var(--fd);color:#d9c48a}
+.tt-origin{margin-top:8px;font:10.5px var(--fm);color:var(--dim);letter-spacing:.04em}
+.tt-why{margin-top:8px;padding-left:9px;border-left:2px solid var(--cyan);font:italic 12.5px/1.4 var(--fd);color:#c9f6fb}
+.tt-hint{margin-top:8px;font:600 9.5px var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+#toasts{position:fixed;left:50%;top:calc(var(--hh) + 14px);transform:translateX(-50%);z-index:80;display:grid;gap:8px;justify-items:center;pointer-events:none;width:min(560px,calc(100vw - 24px))}
+.toast{padding:9px 16px;border-radius:999px;font:600 12.5px var(--fu);background:rgba(9,11,18,.94);border:1px solid rgba(0,240,255,.5);box-shadow:0 0 30px -10px var(--cyan);animation:toast 3.8s ease both;text-align:center}
+.toast.gold{border-color:rgba(212,175,55,.7);box-shadow:0 0 30px -10px var(--gold)}
+.scrim{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(4,5,9,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .2s ease both;overflow:auto}
+.modal{position:relative;width:min(640px,100%);padding:22px 24px;border-radius:16px;background:linear-gradient(180deg,rgba(24,28,43,.97),rgba(11,13,21,.98));border:1px solid rgba(var(--rcrgb,150,180,230),.5);
+  box-shadow:0 40px 100px -30px #000,0 0 70px -24px rgba(var(--rcrgb,0,240,255),1);animation:pop .28s cubic-bezier(.2,.9,.2,1.1) both}
+.modal .x{position:absolute;right:12px;top:10px;width:30px;height:30px;border-radius:8px;color:var(--mute);font-size:16px}
+.modal .x:hover{background:rgba(255,255,255,.08);color:#fff}
+.insp-head{display:flex;align-items:center;gap:16px;margin-bottom:16px;padding-right:30px}
+.bigtile{width:72px;height:72px;flex:none;border-radius:14px;display:grid;place-items:center;color:var(--rc);background:radial-gradient(circle at 50% 30%,rgba(var(--rcrgb),.3),rgba(10,12,20,.95) 72%);border:1px solid rgba(var(--rcrgb),.7);box-shadow:0 0 30px -6px rgba(var(--rcrgb),.8)}
+.insp-head h3{font:600 23px/1.15 var(--fd);color:var(--rc);margin:3px 0 2px}
+.insp-head p{font:12px var(--fu);color:var(--mute)}
+.irows{display:grid;gap:8px}
+.irow{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.025);animation:rowin .4s ease both}
+.irow.here{border-color:rgba(212,175,55,.6);background:rgba(212,175,55,.07)}
+.ir-era b{display:block;font:700 15px var(--fm);color:var(--nc)}
+.ir-era span{font:11.5px var(--fd);color:var(--mute)}
+.ir-st b{font:700 10px var(--fm);letter-spacing:.14em;text-transform:uppercase}
+.ir-st span{display:block;font:12px/1.4 var(--fu);color:#d5dcea;margin-top:1px}
+.ir-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.ir-bar i{display:block;height:100%;border-radius:4px;transform-origin:0 50%;animation:fill .7s cubic-bezier(.2,.8,.2,1) both}
+.irow.k-equipped .ir-st b,.irow.k-active .ir-st b{color:#4fd18b}.irow.k-equipped .ir-bar i,.irow.k-active .ir-bar i{background:#4fd18b}
+.irow.k-dormant{border-style:dashed}.irow.k-dormant .ir-st b{color:#b9c8e6}.irow.k-dormant .ir-bar i{background:#b9c8e6}
+.irow.k-relic .ir-st b{color:#ffb86b}.irow.k-relic .ir-bar i{background:#ffb86b}
+.irow.k-soul .ir-st b{color:var(--cyan)}.irow.k-soul .ir-bar i{background:linear-gradient(90deg,var(--cyan),var(--gold))}
+.ir-act{display:grid;gap:5px;justify-items:end}
+.ir-act em{font:600 9.5px var(--fm);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.mini{padding:5px 9px;border-radius:7px;font:600 10.5px var(--fm);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);color:#dbe3f0;white-space:nowrap}
+.mini:hover{border-color:var(--cyan);color:#fff;background:rgba(0,240,255,.1)}
+.mini[disabled]{opacity:.4;cursor:not-allowed}
+.insp-foot{margin-top:14px;font:italic 13.5px/1.5 var(--fd);color:#cdd5e4}
+.ready-m{text-align:center;width:min(520px,100%);--rcrgb:212,175,55;overflow:hidden}
+.ready-m>*{position:relative}
+.rd-rings{position:absolute!important;left:50%;top:92px;width:0;height:0}
+.rd-rings i{position:absolute;width:200px;height:200px;margin:-100px;border-radius:50%;border:1px solid rgba(212,175,55,.6);animation:rdring 2.2s ease-out infinite}
+.rd-rings i:nth-child(2){animation-delay:.7s}.rd-rings i:nth-child(3){animation-delay:1.4s}
+.ready-m h2{font:700 25px/1.15 var(--fd);letter-spacing:.14em;margin:8px 0 6px;background:linear-gradient(90deg,#fff,var(--gold),#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.4s linear infinite}
+.rd-act{font:600 14px var(--fd);color:#fff}
+.rd-dia{display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:8px;margin:16px 0 14px}
+.rd-v{padding:10px 8px;border-radius:11px;border:1px solid rgba(var(--ncrgb),.5);background:rgba(var(--ncrgb),.08);display:grid;gap:1px}
+.rd-v b{font:700 18px var(--fm);color:var(--nc)}
+.rd-v span{font:12px var(--fd);color:#dbe3f0}
+.rd-v em{font:600 9.5px var(--fm);font-style:normal;letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+.rd-v.sus{border-style:dashed}.rd-v.sus em{color:#ffb86b}.rd-v.pos em{color:#4fd18b}
+.rd-arrow{height:2px;background:repeating-linear-gradient(90deg,var(--gold) 0 7px,transparent 7px 13px);animation:dash .4s linear infinite;position:relative}
+.rd-arrow::after{content:"";position:absolute;right:-2px;top:-4px;border-left:9px solid var(--gold);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.rd-desc{font:13.5px/1.55 var(--fu);color:#dbe3f0;max-width:42ch;margin:0 auto}
+.rd-btns{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+
+/* ---------- keyframes ---------- */
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes spinA{to{--a:360deg}}
+@keyframes cool{from{--a:360deg}to{--a:0deg}}
+@keyframes breathe{50%{opacity:.5}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes dash{to{background-position:12px 0}}
+@keyframes dashv{to{background-position:0 9px}}
+@keyframes flow{to{stroke-dashoffset:-490}}
+@keyframes arc{0%{stroke-dashoffset:1;opacity:0}12%{opacity:1}70%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes legglow{50%{box-shadow:inset 0 0 18px rgba(255,138,31,.6),0 0 0 1px rgba(255,138,31,.8),0 0 30px rgba(255,138,31,.75)}}
+@keyframes hit{0%{border-color:#fff;box-shadow:0 0 0 1px var(--era),0 0 60px -6px var(--era)}100%{border-color:var(--line)}}
+@keyframes mat{0%{clip-path:inset(100% 0 0 0);filter:brightness(3) drop-shadow(0 0 20px var(--era))}60%{clip-path:inset(0)}100%{clip-path:inset(0)}}
+@keyframes mat2{from{opacity:0;transform:scale(.7)}}
+@keyframes landed{0%{box-shadow:0 0 0 0 #fff,0 0 30px 6px rgba(var(--rcrgb),.9)}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes flip{from{opacity:0;transform:rotateX(90deg) translateY(8px)}}
+@keyframes floaty{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
+@keyframes vig{0%,100%{opacity:0}28%,72%{opacity:1}}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(34);opacity:0}}
+@keyframes crease{0%{transform:translateX(-112%) skewX(-12deg);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateX(190%) skewX(-12deg);opacity:0}}
+@keyframes creaseR{0%{transform:translateX(190%) skewX(12deg);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateX(-112%) skewX(12deg);opacity:0}}
+@keyframes logpop{0%{opacity:0;transform:translate(-50%,-46%) scale(.94)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}88%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-54%) scale(1.04)}}
+@keyframes wave{to{transform:scaleY(var(--h,.8))}}
+@keyframes fill{from{transform:scaleX(0)}}
+@keyframes warp{
+  0%{transform:perspective(1600px) rotateY(0deg) scale(1);filter:blur(0) saturate(1) hue-rotate(0deg) drop-shadow(0 0 0 rgba(0,240,255,0)) drop-shadow(0 0 0 rgba(255,70,170,0))}
+  22%{transform:perspective(1600px) rotateY(calc(var(--dir,1)*3deg)) scale(.985);filter:blur(.6px) saturate(1.5) hue-rotate(14deg) drop-shadow(-7px 0 0 rgba(0,240,255,.4)) drop-shadow(7px 0 0 rgba(255,70,170,.35))}
+  50%{transform:perspective(1600px) rotateY(calc(var(--dir,1)*9deg)) scale(.95);filter:blur(6px) saturate(2) hue-rotate(55deg) drop-shadow(-18px 0 0 rgba(0,240,255,.5)) drop-shadow(18px 0 0 rgba(255,70,170,.45))}
+  78%{transform:perspective(1600px) rotateY(calc(var(--dir,1)*-2.5deg)) scale(.99);filter:blur(.8px) saturate(1.4) hue-rotate(10deg) drop-shadow(-6px 0 0 rgba(0,240,255,.35)) drop-shadow(6px 0 0 rgba(255,70,170,.3))}
+  100%{transform:perspective(1600px) rotateY(0deg) scale(1);filter:blur(0) saturate(1) hue-rotate(0deg) drop-shadow(0 0 0 rgba(0,240,255,0)) drop-shadow(0 0 0 rgba(255,70,170,0))}}
+@keyframes toast{0%{opacity:0;transform:translateY(-10px)}8%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes rowin{from{opacity:0;transform:translateX(-10px)}}
+@keyframes slidein{from{opacity:0;transform:translateY(-12px)}}
+@keyframes rdring{from{transform:scale(.3);opacity:1}to{transform:scale(2.6);opacity:0}}
+@keyframes shine{to{background-position:-200% 0}}
+@keyframes tpulse{50%{box-shadow:0 0 0 7px rgba(212,175,55,.22),0 0 34px 2px rgba(212,175,55,.5)}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1240px){.brand small{display:none}.sess{display:none}}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}.match{grid-template-columns:1fr}.m-r{justify-items:start}}
+@media (max-width:820px){.brand{display:none}.steps li span{display:none}.steps li{padding:5px}.t-body{grid-template-columns:1fr}
+  .tour-live{gap:8px 12px}.tour-ctl{margin-left:auto}.tour-copy{order:3;flex-basis:100%}.tour-copy p{font-size:12.5px;line-height:1.45}}
+@media (max-width:640px){
+  :root{--slot:46px}
+  .soul-in{padding:8px 12px;gap:8px 16px}.who b{font-size:17px}.sigil{width:40px;height:40px}
+  .hbtns{margin-left:0}
+  #world{padding:10px 12px 22px}.panel{padding:14px}
+  .graph{height:196px;margin:0 -6px}.node{width:88px}.nl small{display:none}.nl b{font-size:12px}.g-ghost{display:none}
+  .doll{grid-template-columns:1fr 1fr}.figure{grid-column:1/-1;order:-1}.dcol.r .dslot{flex-direction:row;text-align:left}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:17px}
+  .abar{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .sec-h small{display:none}.beam{gap:2px 10px;padding-bottom:10px}.beam-line{flex-basis:36px}.hbtns .btn{padding:7px 11px;font-size:12px}
+  .grid{gap:13px 6px}.sec.vault{margin-left:-6px;margin-right:-6px;padding:10px 6px 8px}
+  .irow{grid-template-columns:1fr auto}.irow .ir-st{grid-column:1/-1;order:3}
+  .tour-in{padding:9px 12px}.tour-idle .td{display:none}
+  .qchip{right:12px}
+}
+html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+html.calm body.folding #world{animation:none}
+#motionBtn[hidden]{display:none}
+#motionBtn[aria-pressed="true"]{border-color:var(--gold);color:#fff3cf;background:rgba(212,175,55,.14)}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="gridfx" aria-hidden="true"></div>
+<div class="sr" id="sr" aria-live="polite"></div>
+
+<!-- MODULE A · 6D SOUL HEADER: nothing in here re-renders on a fold -->
+<header id="soul" class="soul" aria-label="6D Soul, persistent identity">
+  <div class="soul-in">
+    <div class="brand" aria-hidden="true"><b>CHRONO·SOUL</b><small>Phase-Space MMO Architecture</small></div>
+    <div class="ident" data-tip="soul:id" tabindex="0">
+      <span class="sigil"><svg viewBox="0 0 48 48" aria-hidden="true">
+        <polygon class="sg-hex" points="24,3 42.2,13.5 42.2,34.5 24,45 5.8,34.5 5.8,13.5"/>
+        <g class="sg-rot"><polygon points="24,9 37,31.5 11,31.5"/><polygon points="24,39 11,16.5 37,16.5"/></g>
+        <circle class="sg-core" cx="24" cy="24" r="3.2"/></svg></span>
+      <span class="who"><small>6D Soul</small><b>Vaelen</b><em>Traveler of the Fold</em></span>
+    </div>
+    <div class="hstat reson" data-tip="soul:res" tabindex="0"><small>Soul Resonance</small><b>47<span>62% to 48</span></b><div class="rbar"><i></i></div></div>
+    <div class="cur" data-tip="soul:bronze" tabindex="0"><span class="coin bronze" id="coinBronze"></span><span class="hstat"><small>Temporal Bronze</small><b>12,480</b></span></div>
+    <div class="cur" data-tip="soul:echo" tabindex="0"><span class="coin echo" id="coinEcho"></span><span class="hstat"><small>Transmog Echoes</small><b>316</b></span></div>
+    <div class="hstat sess" data-tip="soul:sess" tabindex="0"><small>Unbroken Session</small><b id="sessClock">00:00:00</b><i><span id="foldCount">0</span> folds · 0 logouts</i></div>
+    <div class="hbtns"><button type="button" id="motionBtn" class="btn" aria-pressed="false" hidden data-tt="Your system asks for reduced motion, so folds play in a short, calm form. Switch this on to see the full phase-fold effect."></button>
+    <button type="button" id="introBtn" class="btn" aria-pressed="false"><span id="introIco"></span>Introspection</button></div>
+  </div>
+  <div class="inote"><div><p>This bar is your 6D Soul. It does not re-render when you fold, because nothing about <em>you</em> changed. Only the place you are projected into did.</p></div></div>
+  <div class="qchip" id="qchip" hidden><i></i><span id="qchipT"></span></div>
+</header>
+
+<main id="world">
+  <div class="beam" aria-live="off">
+    <span class="tag">6D SOUL</span><span class="beam-line"></span><span>projecting into</span>
+    <b id="beamVessel">Patch 3.3.5 Vessel</b><span id="beamWhere"></span>
+  </div>
+
+  <section class="panel match" id="match" hidden aria-label="Cross-phase match in progress">
+    <div><span class="eyebrow" style="color:var(--gold)">Cross-Phase Match · Possession Active</span><h3 id="mTitle"></h3><p id="mDesc"></p></div>
+    <div class="m-ros" id="mRos"></div>
+    <div class="m-r"><span class="m-clock" id="mClock">00:00</span><button type="button" class="btn gold" id="mLeave"></button></div>
+  </section>
+
+  <div class="layout">
+    <!-- MODULE B · PHASE-SPACE NAVIGATOR -->
+    <section class="panel nav" id="navigator" aria-label="Phase-Space Navigator">
+      <div class="ph"><span class="eyebrow">The 6D Fold Map</span><h2>Phase-Space Navigator</h2><span class="meta">Every era is live. Click a coordinate to fold.</span></div>
+      <div class="graph" id="graph">
+        <svg class="g-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="g-branch" d="M12.5 60 C 18 76, 24 86, 31 90"/>
+          <path class="g-branch" d="M37.5 34 C 44 20, 50 12, 56 9"/>
+          <path class="g-branch" d="M62.5 60 C 70 74, 75 84, 80 88"/>
+          <path class="g-branch" d="M87.5 34 C 92 24, 96 14, 101 6"/>
+          <path class="g-glow" d="M-2 74 C 5 74, 7 60, 12.5 60 S 30 34, 37.5 34 S 55 60, 62.5 60 S 80 34, 87.5 34 S 96 26, 102 20"/>
+          <path class="g-line" d="M-2 74 C 5 74, 7 60, 12.5 60 S 30 34, 37.5 34 S 55 60, 62.5 60 S 80 34, 87.5 34 S 96 26, 102 20"/>
+          <path class="g-flow" d="M-2 74 C 5 74, 7 60, 12.5 60 S 30 34, 37.5 34 S 55 60, 62.5 60 S 80 34, 87.5 34 S 96 26, 102 20"/>
+          <path class="g-arc" id="gArc" pathLength="1" d="M0 0"/>
+        </svg>
+        <span class="g-ghost" style="left:33%;top:90%" data-tt="Uncharted branch. Permadeath rules fork from 1.12 as their own coordinate. Not part of this slice.">Ironsoul branch</span>
+        <span class="g-ghost" style="left:58%;top:9%" data-tt="Uncharted branch. Each arena season is its own coordinate off 2.4.3. Not part of this slice.">Season 4 branch</span>
+        <span class="g-ghost" style="left:82%;top:88%" data-tt="Uncharted branch. A seasonal remix forks from 3.3.5. Not part of this slice.">Pale Star remix</span>
+        <div class="marker" id="marker"><i></i></div>
+      </div>
+      <div class="inote"><div><p>No expansion was ever replaced. Each patch persists as a coordinate in phase space, and a fold is lateral movement between them. It is not a login to a different game.</p></div></div>
+    </section>
+
+    <section class="panel era" id="eracard" aria-live="polite">
+      <div class="ph"><span class="eyebrow" id="ecMode">Anchored Coordinate</span><span class="meta" id="ecPatch"></span></div>
+      <h3 id="ecName"></h3><p class="ec-sub" id="ecSub"></p>
+      <p class="ec-blurb" id="ecBlurb"></p>
+      <ul class="chips" id="ecRules"></ul>
+      <div class="plog"><span class="eyebrow" style="color:var(--dim)">Phase Log</span><ol id="plog"></ol></div>
+    </section>
+
+    <!-- MODULE C · DYNAMIC VESSEL -->
+    <section class="panel vessel" id="vessel" aria-label="Current 3D vessel">
+      <div class="ph"><span class="eyebrow">3D Vessel · Era-Native Matter</span><h2 id="vTitle"></h2><span class="meta" id="vSub"></span></div>
+      <div class="doll">
+        <div class="dcol l">
+          <div class="dslot" data-slot="head"><div class="dtile"></div><div class="dtext"></div></div>
+          <div class="dslot" data-slot="chest"><div class="dtile"></div><div class="dtext"></div></div>
+        </div>
+        <div class="figure">
+          <span class="thread" aria-hidden="true"></span>
+          <svg class="fig" viewBox="0 0 120 200" aria-hidden="true">
+            <defs><linearGradient id="figG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".36"/><stop offset="1" stop-color="currentColor" stop-opacity=".04"/></linearGradient></defs>
+            <g fill="url(#figG)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">
+              <path d="M48 24l12-9 12 9v18l-12 10-12-10z"/>
+              <path d="M41 58h38l9 14-8 46H40l-8-46z"/>
+              <path d="M22 64l19-8 3 15-13 10z"/><path d="M98 64l-19-8-3 15 13 10z"/>
+              <path d="M26 84l8 3-3 38-10-2z"/><path d="M94 84l-8 3 3 38 10-2z"/>
+              <path d="M40 122h40v8H40z"/>
+              <path d="M40 134h18l-2 54H43z"/><path d="M62 134h18l-3 54H64z"/>
+              <path d="M52 33h16M60 58v60M48 78h24" fill="none" opacity=".6"/>
+            </g>
+          </svg>
+          <span class="figweapon" id="figWeapon" aria-hidden="true"></span>
+          <span class="figcap" id="figCap"></span>
+        </div>
+        <div class="dcol r">
+          <div class="dslot" data-slot="weapon"><div class="dtile"></div><div class="dtext"></div></div>
+          <div class="dslot" data-slot="trinket"><div class="dtile"></div><div class="dtext"></div></div>
+        </div>
+      </div>
+      <div class="inote"><div><p id="noteVessel"></p></div></div>
+      <div class="stats" id="stats"></div>
+      <div class="lower">
+        <div class="talents">
+          <div class="t-head"><span class="eyebrow" style="color:var(--mute)">Talent Loadout</span><b id="tSpec"></b><span id="tPts"></span></div>
+          <div class="t-body"><div class="t-trees" id="tTrees"></div><ul class="t-keys" id="tKeys"></ul><p class="t-note" id="tNote"></p></div>
+        </div>
+        <div class="abar-wrap"><div class="abar" id="abar" aria-label="Action bar"></div></div>
+      </div>
+      <div class="inote"><div><p>Stats, talents and abilities are never converted between eras. Each vessel is a separate saved body with its own math, so no era can be out-geared from the outside.</p></div></div>
+    </section>
+
+    <div class="col-right">
+      <!-- MODULE C · PHASE-LOCKED INVENTORY -->
+      <section class="panel inv" id="inventory" aria-label="Phase-locked inventory">
+        <div class="ph"><span class="eyebrow">Three-Tier Item Phasing</span><h2>Phase-Locked Inventory</h2></div>
+        <div class="legend"><span class="l1">Era-native</span><span class="l2">Legacy relic</span><span class="l3">Dormant</span><span class="l4">6D Soulbound</span></div>
+        <div class="inote"><div><p>Gear is matter, and matter is local. An axe forged in 3.3.5 cannot exist in 1.12, so it waits in the Era Vault. Carried forward past its own era, it survives only as an appearance.</p></div></div>
+        <div class="sec"><div class="sec-h"><b>Vessel Bag</b><small>matter that exists at this coordinate</small><em id="bagCount"></em></div><div class="grid" id="bag"></div></div>
+        <div class="sec vault"><div class="sec-h"><b>Era Vault</b><small>not yet forged here</small><em id="vaultCount"></em></div><div class="grid" id="vault"></div><p class="vault-note" id="vaultNote" hidden>Nothing lies ahead of you. Everything you own exists at or before this coordinate.</p></div>
+        <div class="sec soulsec"><div class="sec-h"><b>6D Soulbound</b><small>memory, not matter · active in every timeline</small></div><div class="grid" id="soulrow"></div></div>
+        <div class="inote"><div><p>Mounts, tabards, toys and deeds were never matter. They are memories held by the Soul, so they are present at every coordinate at once.</p></div></div>
+      </section>
+
+      <!-- MODULE D · CROSS-PHASE QUEUE -->
+      <section class="panel queue" id="queue" data-status="idle" aria-label="Cross-Phase Queue">
+        <div class="ph"><span class="qdot"></span><h2>Cross-Phase Queue</h2><span class="meta">Quantum superposition</span></div>
+        <div id="qbody"></div>
+        <div class="inote"><div><p>A Soul can wait in several eras at once. Only a vessel has to be in one place, and a vessel can be suspended and resumed without losing anything.</p></div></div>
+      </section>
+    </div>
+  </div>
+  <p class="fineprint">Concept prototype · eras, items and abilities are fictional stand-ins for any long-running MMO · no engine, no backend, one HTML file</p>
+</main>
+
+<!-- GUIDED PITCH MODE -->
+<footer class="tour" id="tour" aria-label="Guided Pitch Mode">
+  <div class="tour-in">
+    <div class="tour-idle" id="tourIdle"><span class="tg">◈</span><b>Guided Pitch Mode</b><span class="td">Four steps, about ninety seconds. See the whole idea without being told where to click twice.</span><button type="button" class="btn cyan" id="tourStart">Start the tour</button></div>
+    <div class="tour-live" id="tourLive" hidden>
+      <ol class="steps" id="tourSteps"></ol>
+      <div class="tour-copy" aria-live="polite"><p id="tourBody"></p></div>
+      <div class="tour-ctl"><button type="button" class="btn" id="tourBack">Back</button><button type="button" class="btn cyan" id="tourNext">Next</button><button type="button" class="btn" id="tourExit" aria-label="Exit tour">✕</button></div>
+    </div>
+  </div>
+</footer>
+
+<div id="fold" aria-hidden="true"></div>
+<div id="fly" aria-hidden="true"></div>
+<div id="toasts"></div>
+<div id="tip" role="tooltip"></div>
+<div id="modal-root"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let fullMotion = !REDUCE.matches || /[?&]motion=full\b/.test(location.search) || store.get('cs-motion') === 'full';
+const calm = () => !fullMotion;
+
+/* ================= ICONS (inline, no assets) ================= */
+const F = 'fill="currentColor" fill-opacity=".22"';
+const ICON = {
+  axe: `<path d="M12 3v18"/><path d="M12 6C8.5 4.5 5 6.3 4 9.5c1 3.2 4.5 5 8 3.5z" ${F}/><path d="M12 6c3.5-1.5 7 .3 8 3.5-1 3.2-4.5 5-8 3.500z" ${F}/>`,
+  mace: `<path d="M5.5 21 12.6 11"/><circle cx="15.5" cy="8" r="3.8" ${F}/><path d="M15.5 2.2v2M21.3 8h-2M19.6 3.9l-1.4 1.4M19.6 12.1l-1.4-1.4M11.4 3.9l1.4 1.4"/>`,
+  sword: `<path d="M20 4l-1 5-8.5 8.5-4-4L15 5z" ${F}/><path d="M5 11.5l7.5 7.5M8 16l-3.5 3.5"/>`,
+  helm: `<path d="M5 13a7 7 0 0 1 14 0v6h-4.5v-5h-5v5H5z" ${F}/><path d="M12 6V3"/>`,
+  chest: `<path d="M7 4l5 2 5-2 3 4-3 2v10H7V10L4 8z" ${F}/><path d="M12 6v14"/>`,
+  gem: `<path d="M12 3l7 6-7 12L5 9z" ${F}/><path d="M5 9h14M12 3l-2.5 6L12 21l2.5-12z"/>`,
+  tabard: `<path d="M8 3h8l1 5v13l-5-2.5L7 21V8z" ${F}/><circle cx="12" cy="11" r="2.2"/>`,
+  horse: `<path d="M7 20h11c.3-6.5-1.5-11-6-13.5L13 3 9.5 5.5C6.5 7.5 5 10.5 5 13.5l2.5 1 2.5-2.5" ${F}/><circle cx="10.6" cy="9" r=".6"/>`,
+  lantern: `<path d="M9 8h6l1.5 10h-9z" ${F}/><path d="M10 8V6h4v2M9.5 6a2.5 2.5 0 0 1 5 0M8 18h8"/><path d="M12 15c-1.2-1-1.2-2.4 0-3.6 1.2 1.2 1.2 2.6 0 3.6z"/>`,
+  book: `<path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z" ${F}/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h6M9 11h4"/>`,
+  rune: `<path d="M12 3l7.5 4.5v9L12 21l-7.5-4.5v-9z" ${F}/><path d="M12 7.5v9M9 10.5l3-3 3 3"/>`,
+  flask: `<path d="M10 3h4M10.5 3v5.5L6 18a2 2 0 0 0 1.8 3h8.4A2 2 0 0 0 18 18l-4.5-9.5V3"/><path d="M8.3 15h7.4l2.3 3a2 2 0 0 1-1.8 3H7.8A2 2 0 0 1 6 18z" ${F} stroke="none"/>`,
+  token: `<circle cx="12" cy="12" r="8.5" ${F}/><path d="M12 7.5l3 4.5-3 4.5-3-4.5z"/>`,
+  writ: `<path d="M6 4h11v13a3 3 0 0 1-3 3H8a2 2 0 0 1-2-2z" ${F}/><path d="M9 8h5M9 11h5"/><circle cx="14" cy="15.5" r="1.4"/>`,
+  keysig: `<path d="M12 2.5l8.2 4.7v9.6L12 21.5l-8.2-4.7V7.2z" ${F}/><path d="M12 7.5l4 7h-8z"/>`,
+  strike: `<path d="M5 19 19 5M13.5 5H19v5.5"/><path d="M5 12l3-3M9 19l3-3"/>`,
+  shield: `<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" ${F}/>`,
+  anvil: `<path d="M4 8h13a3 3 0 0 1-3 3h-1v3l3 4H7l3-4v-3H8a4 4 0 0 1-4-3z" ${F}/>`,
+  ward: `<circle cx="12" cy="12" r="8.5" ${F}/><path d="M12 7v10M8 9.5l8 5M16 9.5l-8 5"/>`,
+  hymn: `<path d="M4 11v2M8 8v8M12 4.5v15M16 8v8M20 11v2"/>`,
+  horn: `<path d="M4 10v4l4 1 8 4V5L8 9z" ${F}/><path d="M19 9a4 4 0 0 1 0 6"/>`,
+  chain: `<path d="M9.5 14.5l5-5M8 11l-2 2a3.5 3.5 0 0 0 5 5l2-2M16 13l2-2a3.5 3.5 0 0 0-5-5l-2 2"/>`,
+  step: `<path d="M5 6l6 6-6 6M12 6l6 6-6 6"/>`,
+  burst: `<circle cx="12" cy="12" r="2.6" ${F}/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>`,
+  vow: `<path d="M7 4c7 3 7 5.5 0 8 7 2.500 7 5 0 8M17 4c-7 3-7 5.5 0 8-7 2.500-7 5 0 8"/>`,
+  glass: `<path d="M12 3l8 9-8 9-8-9z" ${F}/><path d="M12 8l3.5 4-3.5 4-3.5-4z"/>`,
+  rend: `<path d="M6 4l4 16M11 4l4 16M16 4l3 12"/>`,
+  star: `<path d="M12 3l2.5 6 6.5.5-5 4.200 1.600 6.300L12 16.600 6.400 20 8 13.700 3 9.500 9.500 9z" ${F}/>`,
+  frost: `<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>`,
+  bolt: `<path d="M13 3 5 13h6l-1 8 9-11h-6z" ${F}/>`,
+  drop: `<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" ${F}/><path d="M9.500 14a2.500 2.500 0 0 0 2.500 2.500"/>`,
+  tower: `<path d="M7 21V9L5 8V4h3v2h2.500V4h3v2H16V4h3v4l-2 1v12z" ${F}/><path d="M10.500 21v-4a1.500 1.500 0 0 1 3 0v4"/>`,
+  harvest: `<circle cx="12" cy="12" r="1.600"/><path d="M12 4a8 8 0 0 1 8 8 5 5 0 0 1-5 5M12 20a8 8 0 0 1-8-8 5 5 0 0 1 5-5"/>`,
+  sun: `<circle cx="12" cy="12" r="4" ${F}/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M19.100 4.900 17 7M7 17l-2.100 2.100"/>`,
+  dash: `<path d="M3 8h7M2 12h9M3 16h7"/><path d="M14 6l7 6-7 6z" ${F}/>`,
+  aegis: `<path d="M12 2.500l8.200 4.700v9.600L12 21.500l-8.200-4.700V7.200z" ${F}/><path d="M8.500 12l2.500 2.500 4.500-5"/>`,
+  rings: `<circle cx="12" cy="12" r="2.500"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.500"/>`,
+  silence: `<circle cx="12" cy="12" r="8.500" ${F}/><path d="M6 6l12 12"/>`,
+  cascade: `<path d="M6 4v8M12 4v15M18 4v8M3.500 9.500 6 12l2.500-2.500M9.500 16.500 12 19l2.500-2.500M15.500 9.500 18 12l2.500-2.500"/>`,
+  lock: `<path d="M7 11V8a5 5 0 0 1 10 0v3"/><path d="M5.500 11h13v9h-13z" ${F}/>`,
+  eye: `<path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/>`,
+  hourglass: `<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>`,
+  prism: `<path d="M12 3 3 19h18z" ${F}/><path d="M12 3v16M7.500 11h9"/>`
+};
+const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ICON.rune}</svg>`;
+
+/* ================= DATA ================= */
+const A = (n, i, c, d, x = {}) => ({ n, i, c, d, ...x });
+const ERAS = [
+  { patch: '1.12', name: 'Emberfall', sub: 'Foundation Era', accent: '#ff9a4a', rgb: '255,154,74',
+    rules: ['Max Level 60', '40-Player Raiding', 'Strict Reagent Economy'],
+    blurb: 'The first coordinate. Slow, dangerous and communal. Every blessing costs a reagent and every raid needs forty.',
+    zone: 'Ashen Crossing', pos: '41.2, 63.8',
+    vessel: { level: '60', spec: 'Bulwark', pts: '51 talent points',
+      stats: { hp: 6240, mana: 4180, ap: 1420, res: null, ilvl: 71 }, resNote: 'not yet discovered here',
+      trees: [['Bulwark', 31], ['Reckoning', 11], ['Litany', 9]], keys: ['Oath of Stone', 'Ember Ward', 'Anvil Stance'],
+      note: 'Abilities marked ◆ consume a Sigil of Ember from your bag. One tree, one role, no respec outside a capital.',
+      actions: [
+        A('Cinder Strike', 'strike', 'Instant · 6 sec cooldown', 'A heavy overhead blow that ignites the target for 4 sec.'),
+        A('Oath of Stone', 'shield', 'Instant · 30 min buff', 'Reduces damage taken by 10%.', { reagent: true }),
+        A('Anvil Stance', 'anvil', 'Stance', 'A defensive stance. Threat generated is greatly increased.'),
+        A('Ember Ward', 'ward', '1.5 sec cast', 'Shields an ally against the next 900 Fire damage.', { reagent: true }),
+        A('Rallying Litany', 'hymn', 'Instant · 2 min buff', 'Raises the attack power of your party.'),
+        A('Forgecall', 'horn', 'Instant · 10 sec cooldown', 'Forces the target to attack you.')
+      ] } },
+  { patch: '2.4.3', name: 'The Shattered Meridian', sub: 'Arena Season 3', accent: '#c59bff', rgb: '197,155,255',
+    rules: ['Max Level 70', 'Competitive 3v3 PvP', 'Rated Ladder Live'],
+    blurb: 'The duelist coordinate. Small teams, a live ladder, and a ruleset tuned for players fighting players.',
+    zone: 'Meridian Concourse', pos: '58.0, 22.5',
+    vessel: { level: '70', spec: 'Reckoner', pts: '61 talent points',
+      stats: { hp: 11860, mana: 7340, ap: 2310, res: 412, ilvl: 146 },
+      trees: [['Bulwark', 5], ['Reckoning', 41], ['Litany', 15]], keys: ['Riposte Chain', 'Meridian Step', 'Unbroken Will'],
+      note: 'Arena ruleset. Resilience is live, crowd control has diminishing returns, and reagents are gone.',
+      actions: [
+        A('Cinder Strike', 'strike', 'Instant · 6 sec cooldown', 'A heavy overhead blow that ignites the target for 4 sec.'),
+        A('Riposte Chain', 'chain', 'Instant · after a parry', 'Counter with up to three linked strikes.'),
+        A('Meridian Step', 'step', 'Instant · 20 sec cooldown', 'Step 15 yards through the Meridian. Breaks roots and snares.'),
+        A('Unbroken Will', 'burst', 'Instant · 2 min cooldown', 'Removes all effects that cause loss of control.'),
+        A('Binding Vow', 'vow', 'Instant', 'Slows the target by 50% for 8 sec.'),
+        A('Glass Ward', 'glass', 'Instant · 25 sec cooldown', 'Reflects the next harmful spell cast on you.'),
+        A('Oath of Stone', 'shield', 'Instant · 30 min buff', 'Reduces damage taken by 10%. No reagent at this coordinate.'),
+        A('Rallying Litany', 'hymn', 'Instant · 2 min buff', 'Raises the attack power of your party.')
+      ] } },
+  { patch: '3.3.5', name: 'Throne of the Pale Star', sub: 'Citadel Tier', accent: '#9fd8ff', rgb: '159,216,255',
+    rules: ['Max Level 80', 'Heroic Raid Progression', '25-Player Citadel'],
+    blurb: 'The citadel coordinate. Twelve bosses, a heroic toggle, and a legendary axe earned one shard at a time.',
+    zone: 'Palegate Encampment', pos: '52.7, 31.4',
+    vessel: { level: '80', spec: 'Reckoner', pts: '71 talent points',
+      stats: { hp: 38450, mana: 18920, ap: 6870, res: 124, ilvl: 277 },
+      trees: [['Bulwark', 18], ['Reckoning', 53], ['Litany', 0]], keys: ["Pale Star's Verdict", 'Oathrend', 'Frozen Resolve'],
+      note: 'Heroic raid ruleset. Dual specialization is unlocked and one ability on your bar is granted by your weapon.',
+      actions: [
+        A('Oathrend', 'rend', 'Instant', 'A rending strike. Stacks a bleed up to 5 times.'),
+        A("Pale Star's Verdict", 'star', 'Instant · 8 sec cooldown', 'Consumes your bleeds to deal heavy Frost damage.'),
+        A('Frost Brand', 'frost', 'Instant · 1 min buff', 'Coats your weapon in rime. Strikes chill the target.'),
+        A('Rime Charge', 'bolt', 'Instant · 15 sec cooldown', 'Charge an enemy and stun it for 1.5 sec.'),
+        A('Grave Chill', 'drop', '2 sec channel', 'Drains warmth from the target, healing you.'),
+        A('Frozen Resolve', 'shield', 'Instant · 3 min cooldown', 'Reduces all damage taken by 40% for 12 sec.'),
+        A('Rallying Litany', 'hymn', 'Instant · 2 min buff', 'Raises the attack power of your raid.'),
+        A("Citadel's Call", 'tower', 'Instant · 10 sec cooldown', 'Forces every nearby enemy to attack you.'),
+        A('Soul Harvest', 'harvest', 'Instant · 10 fragments', 'Unleash harvested soul fragments in a wave of shadow.', { granted: 'oathrender' })
+      ] } },
+  { patch: '11.0', name: 'The Hollow Deep', sub: 'Live · Season 1', accent: '#5ef2b0', rgb: '94,242,176',
+    rules: ['Max Level 80 (Scaled)', 'Ascendant Dungeons', 'Modern Systems'],
+    blurb: 'The live coordinate. Scaled numbers, timed dungeons that climb in tiers, and every modern convenience.',
+    zone: 'Lumen Hollow', pos: '33.9, 47.1',
+    vessel: { level: '80 · scaled', spec: 'Starbound Reckoner', pts: '71 nodes',
+      stats: { hp: 6420000, mana: 250000, ap: 71300, res: null, ilvl: 540 }, resNote: 'retired in this ruleset',
+      trees: [['Class', 31], ['Spec', 30], ['Paragon', 10]], keys: ['Starbound Oath', 'Hollow Light', 'Verdict Cascade'],
+      note: 'Scaled ruleset. Loadouts swap anywhere, the stat squish applies, and Resilience no longer exists.',
+      actions: [
+        A('Verdict Cascade', 'cascade', 'Instant · 2 charges', 'Three falling strikes. Each one builds a Verdict.'),
+        A('Starbound Oath', 'star', 'Instant · 45 sec cooldown', 'Bind yourself to a star for 12 sec. Verdicts strike twice.'),
+        A('Hollow Light', 'sun', 'Instant · 30 sec cooldown', 'A burst of light that heals allies and burns enemies.'),
+        A('Oathrend', 'rend', 'Instant · 2 charges', 'Reworked at this coordinate. A two-charge builder.'),
+        A('Rime Charge', 'bolt', 'Instant · 2 charges', 'Charge an enemy and root it for 1 sec.'),
+        A('Luminous Dash', 'dash', 'Instant · 20 sec cooldown', 'Dash forward, leaving a trail of light.'),
+        A('Silencing Edge', 'silence', 'Instant · 15 sec cooldown', 'Interrupts spellcasting for 3 sec.'),
+        A('Aegis Protocol', 'aegis', 'Instant · 2 min cooldown', 'Reduces damage taken by 50% for 8 sec.'),
+        A('Deep Resonance', 'rings', 'Instant · 3 min cooldown', 'Party-wide. Cooldowns recover 30% faster for 20 sec.'),
+        A('Rallying Litany', 'hymn', 'Passive aura', 'Raises the attack power of your whole raid.')
+      ] } }
+];
+const SLOTNAME = { weapon: 'Main Hand', head: 'Head', chest: 'Chest', trinket: 'Trinket' };
+const ITEMS = [
+  // --- 1.12 ---
+  { id: 'cinderfall', origin: 0, slot: 'weapon', rarity: 'legendary', icon: 'mace', name: 'Cinderfall, Maul of the First Forge', kind: 'Two-Hand Mace', ilvl: 80,
+    stats: ['198 – 331 Damage · Speed 3.60', '+16 Strength', '+14 Stamina', '+25 Fire Resistance'], effect: 'Chance on hit: The maul remembers the forge, scorching the target for 240 Fire damage.',
+    flavor: 'Struck once on the First Anvil. The anvil lost.' },
+  { id: 'ashenhelm', origin: 0, slot: 'head', rarity: 'epic', icon: 'helm', name: 'Helm of the Ashen Vigil', kind: 'Plate · Head', ilvl: 66, stats: ['+28 Stamina', '+19 Strength', '+10 Fire Resistance'] },
+  { id: 'emberplate', origin: 0, slot: 'chest', rarity: 'epic', icon: 'chest', name: 'Emberplate Cuirass', kind: 'Plate · Chest', ilvl: 66, stats: ['+33 Stamina', '+21 Strength', '+1% Parry'] },
+  { id: 'forgeheart', origin: 0, slot: 'trinket', rarity: 'epic', icon: 'gem', name: 'Heart of the First Forge', kind: 'Trinket', ilvl: 71, stats: [], effect: 'Use: Increases attack power by 280 for 20 sec.' },
+  { id: 'sigil', origin: 0, rarity: 'common', icon: 'rune', name: 'Sigil of Ember', kind: 'Reagent', stack: 20, stats: [], desc: 'Consumed by Oath of Stone and Ember Ward.',
+    relic: 'Reagents were abolished after 1.12. Inert outside its own era.' },
+  { id: 'flask', origin: 0, rarity: 'uncommon', icon: 'flask', name: 'Flask of Smoldering Might', kind: 'Consumable', stack: 3, stats: [], effect: 'Use: +120 attack power for 2 hours. Persists through death.',
+    relic: 'Alchemy from an older ruleset. Inert in this timeline.' },
+  // --- 2.4.3 ---
+  { id: 'duelblade', origin: 1, slot: 'weapon', rarity: 'epic', icon: 'sword', name: "Duelist's Greatblade of the Meridian", kind: 'Two-Hand Sword', ilvl: 146,
+    stats: ['386 – 580 Damage · Speed 3.60', '+42 Strength', '+57 Stamina', '+33 Resilience'], flavor: 'Season 3. The Ring keeps score.' },
+  { id: 'duelhelm', origin: 1, slot: 'head', rarity: 'epic', icon: 'helm', name: "Duelist's Warhelm", kind: 'Plate · Head', ilvl: 146, stats: ['+54 Stamina', '+33 Strength', '+31 Resilience'] },
+  { id: 'duelchest', origin: 1, slot: 'chest', rarity: 'epic', icon: 'chest', name: "Duelist's Chestguard", kind: 'Plate · Chest', ilvl: 146, stats: ['+57 Stamina', '+36 Strength', '+30 Resilience'] },
+  { id: 'medallion', origin: 1, slot: 'trinket', rarity: 'rare', icon: 'token', name: 'Medallion of the Unbroken', kind: 'Trinket', ilvl: 141, stats: ['+45 Resilience'], effect: 'Use: Removes all effects that cause loss of control.' },
+  { id: 'writ', origin: 1, rarity: 'rare', icon: 'writ', name: 'Ring Writ: Season 3', kind: 'Arena Record', stats: [], desc: 'Team rating 2,140 · 3v3 · 212 wins.',
+    relic: 'A closed ladder. The record stands; the season does not.' },
+  // --- 3.3.5 ---
+  { id: 'oathrender', origin: 2, slot: 'weapon', rarity: 'legendary', icon: 'axe', name: 'Oathrender', kind: 'Two-Hand Axe', ilvl: 284,
+    stats: ['1,012 – 1,518 Damage · Speed 3.70', '+223 Strength', '+198 Stamina', '+114 Critical Strike'],
+    effect: 'Equip: Your strikes harvest soul fragments. At 10 fragments, unleash Soul Harvest.',
+    flavor: 'Sworn on the steps of the Pale Citadel. Nothing sworn there is ever released.' },
+  { id: 'crown', origin: 2, slot: 'head', rarity: 'epic', icon: 'helm', name: 'Crown of the Frozen Vigil', kind: 'Plate · Head', ilvl: 277, stats: ['+139 Stamina', '+112 Strength', '+78 Haste'] },
+  { id: 'battleplate', origin: 2, slot: 'chest', rarity: 'epic', icon: 'chest', name: 'Palewrought Battleplate', kind: 'Plate · Chest', ilvl: 277, stats: ['+148 Stamina', '+121 Strength', '+82 Armor Penetration'] },
+  { id: 'shard', origin: 2, slot: 'trinket', rarity: 'epic', icon: 'gem', name: 'Shard of the Pale Star', kind: 'Trinket', ilvl: 277, stats: [], effect: 'Equip: Melee hits have a chance to grant 1,100 attack power for 15 sec.' },
+  { id: 'mark', origin: 2, rarity: 'epic', icon: 'token', name: "Citadel Warden's Mark", kind: 'Raid Token', stack: 2, stats: [], desc: 'Exchange for heroic armor at Palegate.',
+    relic: 'Its vendor exists only at 3.3.5.' },
+  // --- 11.0 ---
+  { id: 'runecleaver', origin: 3, slot: 'weapon', rarity: 'epic', icon: 'axe', name: 'Deepforged Runecleaver', kind: 'Two-Hand Axe', ilvl: 540,
+    stats: ['+4,180 Strength', '+19,220 Stamina', '+1,240 Mastery', '+880 Haste'], flavor: 'Quenched in water that has never seen the sky.' },
+  { id: 'delvehelm', origin: 3, slot: 'head', rarity: 'epic', icon: 'helm', name: "Hollowdelver's Greathelm", kind: 'Plate · Head', ilvl: 538, stats: ['+2,310 Strength', '+14,870 Stamina', '+960 Critical Strike'] },
+  { id: 'delvehauberk', origin: 3, slot: 'chest', rarity: 'epic', icon: 'chest', name: "Hollowdelver's Hauberk", kind: 'Plate · Chest', ilvl: 538, stats: ['+3,080 Strength', '+19,800 Stamina', '+1,020 Haste'] },
+  { id: 'lumen', origin: 3, slot: 'trinket', rarity: 'epic', icon: 'gem', name: 'Lumen-Core Resonator', kind: 'Trinket', ilvl: 541, stats: ['+2,900 Mastery'], effect: 'Use: Channel the Hollow for 8 sec, then detonate.' },
+  { id: 'ascsigil', origin: 3, rarity: 'epic', icon: 'keysig', name: 'Ascendant Sigil: Sunken Archive', kind: 'Dungeon Key · Tier 12', stats: [], desc: 'Opens a timed Tier 12 run of the Sunken Archive.' },
+  // --- 6D soulbound ---
+  { id: 'palewing', origin: 'soul', rarity: 'soul', icon: 'horse', name: 'Reins of the Unbowed Palewing', kind: 'Mount', earned: 2, stats: [], desc: 'Summons a spectral warhorse. Ground and sky.',
+    flavor: 'It would not kneel to the Pale Star. It will kneel to you.' },
+  { id: 'tabard', origin: 'soul', rarity: 'soul', icon: 'tabard', name: 'Tabard of the First Dawn', kind: 'Tabard', earned: 1, stats: [], desc: 'Worn over any armor, in any era.' },
+  { id: 'lantern', origin: 'soul', rarity: 'soul', icon: 'lantern', name: 'Lantern of Unlived Hours', kind: 'Toy', earned: 0, stats: [], effect: 'Use: See this zone as it stands at another coordinate for 30 sec.' },
+  { id: 'chronicle', origin: 'soul', rarity: 'soul', icon: 'book', name: 'Chronicle of Deeds', kind: 'Record', earned: 3, stats: [], desc: '18,420 deeds across four coordinates. Every one counts everywhere.' }
+];
+const itemById = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const ACTS = [
+  { era: 0, name: '40-Player Raid', short: 'Raid', place: 'The First Forge', icon: 'anvil', mix: [14, 6, 9, 11] },
+  { era: 1, name: '3v3 Arena', short: 'Arena', place: 'The Meridian Ring', icon: 'sword', arena: true },
+  { era: 2, name: 'Heroic Citadel Raid', short: 'Raid', place: 'The Pale Citadel', icon: 'tower', mix: [4, 5, 10, 6] },
+  { era: 3, name: 'Ascendant Dungeon · Tier 12', short: 'Dungeon', place: 'Sunken Archive', icon: 'keysig', mix: [1, 1, 1, 2] }
+];
+const STATS = [['hp', 'Health'], ['mana', 'Mana'], ['ap', 'Attack Power'], ['res', 'Resilience'], ['ilvl', 'Item Level']];
+const NODE_POS = [[12.5, 60], [37.5, 34], [62.5, 60], [87.5, 34]];
+const QUEUE_MS = 4000, COLS = 6;
+
+const state = { era: 2, folding: false, folds: 0, introspect: false, sigils: 20, mog: {},
+  q: { status: 'idle', act: null, origin: null, t0: 0, mt0: 0, timer: null, pending: false },
+  tour: { on: false, step: 0, seen3: false, done4: false, lastKey: '' } };
+const t0 = performance.now();
+
+/* ================= HELPERS ================= */
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : Math.round(n).toLocaleString('en-US');
+const clock = ms => { const s = Math.floor(ms / 1000); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(v => String(v).padStart(2, '0')).join(':'); };
+const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const say = t => { $('#sr').textContent = t; };
+const bare = n => n.replace(/^The /, '');
+function toast(html, cls = '') {
+  const d = document.createElement('div'); d.className = 'toast ' + cls; d.innerHTML = html;
+  $('#toasts').append(d); setTimeout(() => d.remove(), 3900);
+}
+function plog(msg) {
+  const li = document.createElement('li'); li.innerHTML = `<time>${clock(performance.now() - t0)}</time>${msg}`;
+  const ol = $('#plog'); ol.prepend(li); while (ol.children.length > 4) ol.lastChild.remove();
+}
+function statusOf(it, e) {
+  if (it.origin === 'soul') return { k: 'soul', title: '6D Soulbound', desc: 'Active and usable. Exists in all four timelines at once.', pct: 100 };
+  if (e === it.origin) return it.slot
+    ? { k: 'equipped', title: 'Equipped', desc: 'Full power. Native to this coordinate.', pct: 100 }
+    : { k: 'active', title: 'Era-native', desc: 'In your bag and fully usable at this coordinate.', pct: 100 };
+  if (e < it.origin) {
+    const cur = it.slot && ITEMS.find(x => x.origin === e && x.slot === it.slot);
+    return { k: 'dormant', title: 'Dormant · Era Vault', desc: 'Does not exist in this temporal coordinate.' + (cur ? ` Auto-equipped: ${cur.name}.` : ''), pct: 0 };
+  }
+  return { k: 'relic', title: 'Legacy Relic', pct: 16,
+    desc: it.slot ? 'Combat power nullified in current timeline; Transmog appearance active.' : (it.relic || 'Inert in current timeline. Kept as a keepsake.') };
+}
+
+/* ================= BUILD STATIC DOM ================= */
+$('#introIco').outerHTML = ico('eye');
+$('#coinBronze').innerHTML = ico('hourglass'); $('#coinEcho').innerHTML = ico('prism');
+const graph = $('#graph'), marker = $('#marker');
+ERAS.forEach((E, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'node'; b.dataset.era = i; b.dataset.tip = 'era:' + i;
+  b.style.cssText = `left:${NODE_POS[i][0]}%;top:${NODE_POS[i][1]}%;--nc:${E.accent};--ncrgb:${E.rgb}`;
+  b.innerHTML = `<span class="orb">${E.patch}</span><span class="nl"><b>${E.name}</b><small>${E.sub}</small><em></em></span>`;
+  b.addEventListener('click', () => nodeClick(i));
+  b.addEventListener('pointerenter', () => showEraCard(i));
+  b.addEventListener('pointerleave', () => showEraCard(state.era));
+  b.addEventListener('focus', () => showEraCard(i));
+  b.addEventListener('blur', () => showEraCard(state.era));
+  graph.insertBefore(b, marker);
+});
+$('#stats').innerHTML = STATS.map(([k, l]) => `<div class="stat" data-tip="stat:${k}" tabindex="0"><small>${l}</small><b id="st-${k}">0</b><i id="sub-${k}"></i></div>`).join('');
+const itemEl = {};
+for (const it of ITEMS) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = `item r-${it.rarity}`; b.dataset.item = it.id; b.dataset.tip = 'item:' + it.id;
+  b.innerHTML = `<span class="it-ico">${ico(it.icon)}</span>${it.stack ? `<span class="it-stack">${it.stack}</span>` : ''}<span class="it-badge"></span>`;
+  b.addEventListener('click', () => openInspector(it.id));
+  itemEl[it.id] = b;
+}
+$('#tourSteps').innerHTML = ['The Soul', 'The Fold', 'Temporal Inventory', 'Quantum Queue'].map((t, i) => `<li><b>${i + 1}</b><span>${t}</span></li>`).join('');
+
+/* ================= RENDER: ERA-DEPENDENT ================= */
+function placeMarker(i) { marker.style.left = NODE_POS[i][0] + '%'; marker.style.top = NODE_POS[i][1] + '%'; }
+function showEraCard(i) {
+  const E = ERAS[i], c = $('#eracard'), here = i === state.era;
+  c.style.setProperty('--ec', E.accent); c.style.setProperty('--ecrgb', E.rgb);
+  $('#ecMode').textContent = here ? 'Anchored Coordinate' : 'Preview · Fold Target';
+  $('#ecPatch').textContent = 'Patch ' + E.patch;
+  $('#ecName').textContent = E.name; $('#ecSub').textContent = E.sub; $('#ecBlurb').textContent = E.blurb;
+  $('#ecRules').innerHTML = E.rules.map(r => `<li>${r}</li>`).join('');
+}
+function fillGrid(g, els, min) {
+  const n = Math.max(min, Math.ceil(els.length / COLS) * COLS), f = document.createDocumentFragment();
+  els.forEach(e => f.append(e));
+  for (let i = els.length; i < n; i++) { const s = document.createElement('span'); s.className = 'empty'; f.append(s); }
+  g.replaceChildren(f);
+}
+function placeItems() {
+  const e = state.era, bag = [], vault = [], soul = [];
+  for (const it of ITEMS) {
+    const el = itemEl[it.id], st = statusOf(it, e);
+    el.classList.remove('s-equipped', 's-active', 's-dormant', 's-relic', 's-soul');
+    el.classList.add('s-' + st.k);
+    el.querySelector('.it-badge').textContent = { relic: 'LEGACY', dormant: 'DORMANT', soul: '6D' }[st.k] || '';
+    el.setAttribute('aria-label', `${it.name}. ${st.title}.`);
+    if (st.k === 'soul') soul.push(el);
+    else if (st.k === 'equipped') $(`.dslot[data-slot="${it.slot}"] .dtile`).replaceChildren(el);
+    else if (st.k === 'dormant') vault.push(it);
+    else bag.push(it);
+  }
+  bag.sort((a, b) => (b.origin === e) - (a.origin === e) || b.origin - a.origin);
+  vault.sort((a, b) => a.origin - b.origin);
+  fillGrid($('#bag'), bag.map(i => itemEl[i.id]), COLS * 2);
+  fillGrid($('#vault'), vault.map(i => itemEl[i.id]), COLS);
+  if (!$('#soulrow').children.length) fillGrid($('#soulrow'), soul, COLS);
+  const nat = bag.filter(i => i.origin === e).length;
+  $('#bagCount').textContent = `${nat} native · ${bag.length - nat} relic${bag.length - nat === 1 ? '' : 's'}`;
+  $('#vaultCount').textContent = `${vault.length} dormant`;
+  $('#vaultNote').hidden = vault.length > 0;
+}
+function renderDoll() {
+  const e = state.era;
+  for (const s of Object.keys(SLOTNAME)) {
+    const it = ITEMS.find(x => x.origin === e && x.slot === s), d = $(`.dslot[data-slot="${s}"] .dtext`);
+    const mog = s === 'weapon' && state.mog[e] ? itemById[state.mog[e]] : null;
+    d.className = 'dtext r-' + it.rarity;
+    d.innerHTML = `<small>${SLOTNAME[s]}</small><b>${it.name}</b><i>Item Level ${it.ilvl}</i>${mog ? `<i class="mog">✦ Appearance: ${mog.name}</i>` : ''}`;
+  }
+  const w = ITEMS.find(x => x.origin === e && x.slot === 'weapon'), shown = state.mog[e] ? itemById[state.mog[e]] : w;
+  const fw = $('#figWeapon'); fw.className = 'figweapon r-' + shown.rarity; fw.innerHTML = ico(shown.icon);
+}
+function setStats(animate) {
+  const V = ERAS[state.era].vessel;
+  for (const [k] of STATS) {
+    const el = $('#st-' + k), to = V.stats[k], from = el._v;
+    el.closest('.stat').classList.toggle('na', to == null);
+    $('#sub-' + k).textContent = k === 'res' ? (to == null ? V.resNote : 'vs. players') : k === 'ilvl' ? 'equipped average' : k === 'ap' ? 'melee' : '';
+    cancelAnimationFrame(el._raf);
+    if (to == null) { el.textContent = '—'; el._v = null; continue; }
+    if (!animate || from == null || calm()) { el.textContent = fmt(to); el._v = to; continue; }
+    const s = performance.now(), la = Math.log(Math.max(1, from)), lb = Math.log(Math.max(1, to));
+    el._v = to;
+    const step = t => { const p = Math.min(1, (t - s) / 950), q = 1 - Math.pow(1 - p, 4); el.textContent = fmt(p < 1 ? Math.exp(la + (lb - la) * q) : to); if (p < 1) el._raf = requestAnimationFrame(step); };
+    el._raf = requestAnimationFrame(step);
+  }
+}
+function renderActions(animate) {
+  const acts = ERAS[state.era].vessel.actions, bar = $('#abar'); bar.replaceChildren();
+  for (let i = 0; i < 10; i++) {
+    const a = acts[i], b = document.createElement('button');
+    b.type = 'button'; b.dataset.tip = 'act:' + i;
+    b.className = 'act' + (a ? '' : ' locked') + (a && a.granted ? ' granted' : '');
+    b.setAttribute('aria-label', a ? a.n : 'Empty action slot');
+    b.innerHTML = a ? `${ico(a.i)}<kbd>${(i + 1) % 10}</kbd>${a.reagent ? '<em>◆</em>' : ''}<span class="cd"></span>` : `${ico('lock')}<kbd>${(i + 1) % 10}</kbd>`;
+    if (animate && !calm()) { b.classList.add('flip'); b.style.animationDelay = i * 45 + 'ms'; }
+    if (a) b.addEventListener('click', () => useAction(i, b));
+    bar.append(b);
+  }
+}
+function useAction(i, b) {
+  const a = ERAS[state.era].vessel.actions[i];
+  if (!a || b.classList.contains('cool')) return;
+  let sub = '';
+  if (a.reagent) {
+    if (state.sigils <= 0) { toast('Out of Sigils of Ember. At 1.12, no reagent means no blessing.'); return; }
+    state.sigils--; itemEl.sigil.querySelector('.it-stack').textContent = state.sigils; sub = '<small>−1 Sigil of Ember</small>';
+    itemEl.sigil.classList.add('landed'); setTimeout(() => itemEl.sigil.classList.remove('landed'), 500);
+  }
+  b.classList.add('cool'); setTimeout(() => b.classList.remove('cool'), 1500);
+  const f = document.createElement('span'); f.className = 'floaty'; f.innerHTML = a.n + sub;
+  const wrap = b.closest('.abar-wrap'); f.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px';
+  wrap.append(f); setTimeout(() => f.remove(), 1100);
+}
+function applyEra(instant) {
+  const e = state.era, E = ERAS[e], V = E.vessel, w = $('#world');
+  w.style.setProperty('--era', E.accent); w.style.setProperty('--era-rgb', E.rgb); eraRGB = E.rgb;
+  $('#beamVessel').textContent = `Patch ${E.patch} Vessel`; $('#beamWhere').textContent = `· ${E.name} · ${E.zone} (${E.pos})`;
+  $$('.node').forEach(n => { const on = +n.dataset.era === e; n.classList.toggle('on', on); n.setAttribute('aria-current', on); n.querySelector('em').textContent = on ? '◆ Anchored' : 'Fold here'; });
+  showEraCard(e);
+  $('#vTitle').textContent = `Patch ${E.patch} Vessel`; $('#vSub').textContent = `${E.name} ruleset`;
+  $('#figCap').textContent = `Level ${V.level}`;
+  $('#tSpec').textContent = V.spec; $('#tPts').textContent = V.pts;
+  const max = Math.max(...V.trees.map(t => t[1]));
+  $('#tTrees').innerHTML = V.trees.map(([n, p]) => `<div class="tree"><span>${n}</span><div class="tbar"><b style="width:${p / max * 100}%"></b></div><em>${p}</em></div>`).join('');
+  $('#tKeys').innerHTML = V.keys.map(k => `<li>${k}</li>`).join('');
+  $('#tNote').textContent = V.note;
+  $('#noteVessel').innerHTML = `You are currently occupying a Patch ${E.patch} Vessel. Your 6D Soul retains memory, while your 3D matter obeys local physical laws: ${E.rules[0].toLowerCase()}, ${V.pts}, and this era's combat math.`;
+  placeItems(); renderDoll();
+  if (instant) { placeMarker(e); setStats(false); renderActions(false); }
+}
+
+/* ================= THE PHASE-FOLD ================= */
+let flightGen = 0, motionHinted = false;
+const fly = $('#fly');
+function snapRects() {
+  const L = $('.layout').getBoundingClientRect(), m = {};
+  for (const it of ITEMS) {
+    const el = itemEl[it.id], r = el.getBoundingClientRect(), c = el.cloneNode(true);
+    c.style.visibility = ''; c.classList.remove('mat', 'landed', 'tour-target');
+    m[it.id] = { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height, clone: c };
+  }
+  return m;
+}
+function hideItems() { flightGen++; fly.replaceChildren(); for (const id in itemEl) itemEl[id].style.visibility = 'hidden'; }
+function revealItems(first) {
+  const gen = flightGen, L = $('.layout').getBoundingClientRect(), ox = L.left + scrollX, oy = L.top + scrollY;
+  let n = 0;
+  for (const it of ITEMS) {
+    const el = itemEl[it.id], f = first && first[it.id], r = el.getBoundingClientRect();
+    const nx = r.left - L.left, ny = r.top - L.top;
+    if (!f || calm() || (Math.abs(nx - f.x) < 3 && Math.abs(ny - f.y) < 3)) {
+      el.style.visibility = ''; el.classList.add('mat'); setTimeout(() => el.classList.remove('mat'), 450); continue;
+    }
+    const g = f.clone, dx = nx - f.x, dy = ny - f.y, k = statusOf(it, state.era).k;
+    g.classList.add('ghost'); g.removeAttribute('data-tip'); g.tabIndex = -1;
+    g.style.cssText = `position:absolute;left:${f.x + ox}px;top:${f.y + oy}px;width:${f.w}px;height:${f.h}px;margin:0;pointer-events:none`;
+    fly.append(g);
+    const an = g.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${dx * .5}px,${dy * .5 - 22}px) scale(1.22)`, opacity: 1, offset: .5 },
+      { transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: k === 'dormant' ? .45 : 1 }
+    ], { duration: 660, delay: 40 + n * 24, easing: 'cubic-bezier(.35,.05,.2,1)', fill: 'both' });
+    n++;
+    an.onfinish = () => { g.remove(); if (gen !== flightGen) return; el.style.visibility = ''; el.classList.add('landed'); setTimeout(() => el.classList.remove('landed'), 520); };
+  }
+}
+function flyMarker(a, b, D) {
+  if (calm()) { setTimeout(() => placeMarker(b), D * .5); return; }
+  const W = graph.offsetWidth, H = graph.offsetHeight, P = i => ({ x: NODE_POS[i][0] / 100 * W, y: NODE_POS[i][1] / 100 * H });
+  const s = P(a), e = P(b), c = { x: (s.x + e.x) / 2, y: Math.min(s.y, e.y) - H * .5 }, kf = [];
+  for (let k = 0; k <= 18; k++) { const t = k / 18, u = 1 - t; kf.push({ transform: `translate(${u * u * s.x + 2 * u * t * c.x + t * t * e.x - s.x}px,${u * u * s.y + 2 * u * t * c.y + t * t * e.y - s.y}px) scale(${1 + Math.sin(Math.PI * t) * .45})` }); }
+  const an = marker.animate(kf, { duration: D * .78, delay: D * .08, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'forwards' });
+  an.onfinish = () => { placeMarker(b); an.cancel(); };
+  const arc = $('#gArc'), [ax, ay] = NODE_POS[a], [bx, by] = NODE_POS[b];
+  arc.setAttribute('d', `M${ax} ${ay} Q ${(ax + bx) / 2} ${Math.min(ay, by) - 50} ${bx} ${by}`);
+  arc.classList.remove('draw'); void arc.getBoundingClientRect(); arc.classList.add('draw');
+}
+function buildFold(Af, Bt, lines, kind, dir, D) {
+  const fo = $('#fold'), hh = $('#soul').offsetHeight;
+  let fx = innerWidth / 2, fy = (innerHeight - hh) * .38;
+  const o = $(`.node[data-era="${ERAS.indexOf(Bt)}"] .orb`).getBoundingClientRect();
+  if (o.bottom > hh && o.top < innerHeight) { fx = o.left + o.width / 2; fy = o.top + o.height / 2 - hh; }
+  fo.style.setProperty('--fx', fx + 'px'); fo.style.setProperty('--fy', fy + 'px'); fo.style.setProperty('--D', D + 'ms');
+  fo.dataset.dir = dir;
+  const head = kind === 'match' ? 'Phase-Shift · Possession' : kind === 'snap' ? 'Phase-Shift · Snap Back' : 'Phase Fold';
+  let wave = ''; for (let i = 0; i < 34; i++) wave += `<i style="--h:${(.25 + Math.random() * .75).toFixed(2)};animation-delay:${(-Math.random()).toFixed(2)}s"></i>`;
+  fo.innerHTML = `<i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="crease"></div><div class="crease b"></div>
+    <div class="foldlog"><span class="eyebrow">${head}</span>
+    <div class="fl-route"><b>${Af.patch}</b><span class="fl-arrow"></span><b>${Bt.patch}</b></div>
+    <ol>${lines.map(l => `<li>${l}</li>`).join('')}</ol><div class="wave">${wave}</div><div class="fl-bar"><b></b></div></div>`;
+  fo.classList.add('on');
+  const lis = $$('.foldlog li', fo);
+  lines.forEach((_, i) => setTimeout(() => { if (lis[i - 1]) lis[i - 1].classList.add('done'); lis[i].classList.add('in'); }, D * (i / lines.length) * .92));
+}
+function fold(to, opts = {}) {
+  if (state.folding || to === state.era) return false;
+  const from = state.era, Af = ERAS[from], Bt = ERAS[to], D = calm() ? 450 : 1500, dir = to > from ? 1 : -1;
+  state.folding = true; hideTip();
+  const lines = opts.lines || [`Detaching from ${Af.patch} Vessel…`, 'Folding laterally across 5D probability…', `Anchoring into ${Bt.patch} Vessel…`];
+  const first = snapRects();
+  document.body.style.setProperty('--dir', dir); document.body.style.setProperty('--D', D + 'ms');
+  buildFold(Af, Bt, lines, opts.kind, dir, D);
+  flyMarker(from, to, D);
+  document.body.classList.add('folding');
+  warpT = 1; warpDir = dir;
+  say(`Folding from Patch ${Af.patch} to Patch ${Bt.patch}.`);
+  setTimeout(() => { state.era = to; state.folds++; hideItems(); if (opts.mid) opts.mid(); applyEra(false); }, D * .5);
+  setTimeout(() => { warpT = 0; }, D * .72);
+  setTimeout(() => {
+    document.body.classList.remove('folding'); $('#fold').classList.remove('on');
+    state.folding = false;
+    revealItems(first); setStats(true); renderActions(true);
+    const v = $('#vessel'); v.classList.remove('hit'); void v.offsetWidth; v.classList.add('hit');
+    $('#foldCount').textContent = state.folds;
+    plog(`Fold ${Af.patch} → ${Bt.patch} · ${(D / 1000).toFixed(1)}s · no loading screen`);
+    if (!opts.quiet) toast(`Anchored · Patch ${Bt.patch} — ${Bt.name}`);
+    if (calm() && !motionHinted) { motionHinted = true; toast('Reduced motion is on, so that was the short fold. Switch <b>Motion</b> in the top bar for the full effect.', 'gold'); }
+    say(`Anchored in Patch ${Bt.patch}, ${Bt.name}. Vessel level ${Bt.vessel.level}.`);
+    if (opts.done) opts.done();
+    sync();
+    if (state.q.pending) { state.q.pending = false; showReady(); }
+  }, D);
+  return true;
+}
+function nodeClick(i) {
+  if (state.folding) return;
+  if (state.q.status === 'match') { toast('Your vessel is bound to the match. Leave the match to fold freely.', 'gold'); return; }
+  if (i === state.era) { toast(`Your Soul is already anchored at Patch ${ERAS[i].patch}.`); return; }
+  fold(i);
+}
+
+/* ================= TOOLTIPS ================= */
+const tip = $('#tip'); let tipFor = null;
+const WHY = { dormant: 'Matter cannot precede its own creation. Keeping it out of this era is what keeps this era honest.',
+  relic: 'Carried forward, its numbers would mean nothing against modern math. Only its appearance survives the trip.',
+  equipped: 'This is the coordinate that forged it. Here, and only here, it is at full power.',
+  active: 'This is the coordinate that made it. Here it is simply an object in your bag.',
+  soul: 'It was never matter. It is a memory held by the Soul, and the Soul is everywhere at once.' };
+function itemTip(it) {
+  const st = statusOf(it, state.era), nul = st.k === 'relic' || st.k === 'dormant';
+  if (state.tour.on && it.id === 'oathrender' && st.k === 'dormant' && !state.tour.seen3) { state.tour.seen3 = true; setTimeout(tourRender, 0); }
+  return { cls: 'r-' + it.rarity, html: `<div class="tt-name">${it.name}</div>
+    <div class="tt-kind">${it.kind}${it.origin === 'soul' ? ' · 6D Soulbound' : ''}${it.ilvl ? ' · Item Level ' + it.ilvl : ''}</div>
+    <div class="tt-state s-${st.k}"><b>${st.title}</b><span>${st.desc}</span></div>
+    ${it.stats.length ? `<ul class="tt-stats${nul ? ' nulled' : ''}">${it.stats.map(s => `<li>${s}</li>`).join('')}</ul>` : ''}
+    ${it.effect ? `<div class="tt-effect${nul ? ' nulled' : ''}">${it.effect}</div>` : ''}
+    ${it.desc ? `<div class="tt-desc">${it.desc}</div>` : ''}
+    ${it.flavor ? `<div class="tt-flavor">“${it.flavor}”</div>` : ''}
+    <div class="tt-origin">${it.origin === 'soul' ? `Earned at Patch ${ERAS[it.earned].patch} · remembered everywhere` : `Forged at Patch ${ERAS[it.origin].patch} · ${ERAS[it.origin].name}`}</div>
+    ${state.introspect ? `<div class="tt-why">${WHY[st.k]}</div>` : ''}
+    <div class="tt-hint">Click · Temporal Resonance</div>` };
+}
+const SOULTIP = {
+  id: ['Vaelen, Traveler of the Fold', 'One account, one identity. Name, title, friends, guild and history belong to the Soul, so they are the same at every coordinate.'],
+  res: ['Soul Resonance 47', 'Account-wide progression. Anything you do in any era raises it, which is why no era is ever “wasted time”.'],
+  bronze: ['Temporal Bronze · 12,480', 'Earned in every era, spent in any era. A currency of the Soul, not of a patch.'],
+  echo: ['Transmog Echoes · 316', 'Each one is the remembered appearance of something you have owned. Relics that lost their power keep their look here.'],
+  sess: ['Unbroken Session', 'This clock has not reset since you arrived, however many times you have folded. A fold is not a logout.']
+};
+const STATTIP = { hp: 'Health of this vessel under the local ruleset.', mana: 'Mana of this vessel under the local ruleset.', ap: 'Melee attack power from this era\'s gear and talents.',
+  res: 'Reduces damage taken from other players.', ilvl: 'Average item level of the era-native gear this vessel has equipped.' };
+function tipHTML(el) {
+  if (el.dataset.tt) return { html: `<div class="tt-desc" style="margin:0">${el.dataset.tt}</div>` };
+  const [kind, id] = el.dataset.tip.split(':');
+  if (kind === 'item') return itemTip(itemById[id]);
+  if (kind === 'era') { const E = ERAS[id], here = +id === state.era;
+    return { html: `<div class="tt-name" style="color:${E.accent}">Patch ${E.patch} · ${E.name}</div><div class="tt-kind">${E.sub}</div><ul class="tt-stats">${E.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+      <div class="tt-hint">${here ? 'Your Soul is anchored here' : state.q.status === 'match' ? 'Locked · vessel bound to a match' : 'Click to fold into this coordinate'}</div>` }; }
+  if (kind === 'act') { const a = ERAS[state.era].vessel.actions[id], P = ERAS[state.era].patch;
+    if (!a) return { html: `<div class="tt-name" style="color:var(--mute)">Empty slot</div><div class="tt-state s-dormant"><b>Not yet learned</b><span>No ability fills this slot under the Patch ${P} ruleset.</span></div>` };
+    return { html: `<div class="tt-name">${a.n}</div><div class="tt-kind">${a.c}</div><div class="tt-desc">${a.d}</div>
+      ${a.reagent ? `<div class="tt-state s-relic"><b>Reagent</b><span>Consumes 1 Sigil of Ember. ${state.sigils} left in your bag.</span></div>` : ''}
+      ${a.granted ? `<div class="tt-state s-equipped"><b>Granted by ${itemById[a.granted].name}</b><span>Exists only while that weapon is at full power.</span></div>` : ''}
+      <div class="tt-origin">Patch ${P} ruleset</div>` }; }
+  if (kind === 'stat') { const V = ERAS[state.era].vessel, v = V.stats[id], name = STATS.find(s => s[0] === id)[1];
+    return { html: `<div class="tt-name">${name}${v != null ? ' · ' + v.toLocaleString('en-US') : ''}</div><div class="tt-desc">${v == null ? `Resilience is ${V.resNote}. The stat has no meaning under the Patch ${ERAS[state.era].patch} ruleset.` : STATTIP[id]}</div>
+      ${state.introspect ? '<div class="tt-why">Each vessel is a separate saved body. Nothing is scaled or converted when you fold, so the numbers are always the era\'s own.</div>' : ''}` }; }
+  if (kind === 'soul') { const [t, d] = SOULTIP[id];
+    return { cls: 'r-soul', html: `<div class="tt-name">${t}</div><div class="tt-desc">${d}</div><div class="tt-origin">6D Soul · unchanged by any fold</div>` }; }
+  return null;
+}
+function showTip(el) {
+  const t = tipHTML(el); if (!t) return;
+  tipFor = el; tip.className = t.cls || ''; tip.innerHTML = t.html;
+  const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight, hh = $('#soul').offsetHeight;
+  let x = r.left + r.width / 2 - tw / 2, y = r.top - th - 10;
+  if (y < hh + 6 && !el.closest('.soul')) y = r.bottom + 10;
+  if (el.closest('.soul')) y = r.bottom + 10;
+  if (y + th > innerHeight - 8) y = Math.max(8, innerHeight - th - 8);
+  x = Math.max(8, Math.min(innerWidth - tw - 8, x));
+  tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('on');
+}
+function hideTip() { tipFor = null; tip.classList.remove('on'); }
+document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return;
+  const el = e.target.closest && e.target.closest('[data-tip],[data-tt]');
+  if (el && el !== tipFor && !state.folding) showTip(el); else if (!el && tipFor) hideTip();
+});
+document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip],[data-tt]'); if (el && el.matches(':focus-visible')) showTip(el); });
+document.addEventListener('focusout', hideTip);
+addEventListener('scroll', hideTip, { passive: true });
+document.addEventListener('pointerdown', hideTip);
+
+/* ================= MODALS ================= */
+let modal = null;
+function closeModal() { if (!modal) return; const m = modal; modal = null; m.el.remove(); if (m.prev && m.prev.focus) m.prev.focus({ preventScroll: true }); if (m.onClose) m.onClose(); }
+function openModal(html, { cls = '', rar = '', dismiss = true, onClose } = {}) {
+  closeModal(); hideTip();
+  const el = document.createElement('div'); el.className = 'scrim';
+  el.innerHTML = `<div class="modal ${cls} ${rar}" role="dialog" aria-modal="true">${dismiss ? '<button type="button" class="x" aria-label="Close">✕</button>' : ''}${html}</div>`;
+  modal = { el, prev: document.activeElement, onClose, dismiss };
+  if (dismiss) { el.addEventListener('pointerdown', e => { if (e.target === el) closeModal(); }); $('.x', el).addEventListener('click', closeModal); }
+  $('#modal-root').append(el);
+  const f = $('[data-focus]', el) || $('button', el); if (f) f.focus({ preventScroll: true });
+  return el;
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && modal) { if (modal.dismiss) closeModal(); else declineMatch(); } });
+
+function openInspector(id) {
+  const it = itemById[id], soul = it.origin === 'soul';
+  if (state.tour.on && id === 'oathrender' && state.era < 2) { state.tour.seen3 = true; tourRender(); }
+  const rows = ERAS.map((E, i) => {
+    const st = statusOf(it, i), here = i === state.era, canMog = here && st.k === 'relic' && it.slot === 'weapon';
+    const worn = state.mog[i] === it.id;
+    return `<div class="irow k-${st.k}${here ? ' here' : ''}" style="--nc:${E.accent};animation-delay:${i * 70}ms">
+      <div class="ir-era"><b>${E.patch}</b><span>${E.name}</span></div>
+      <div class="ir-st"><b>${st.title}</b><span>${st.desc}</span><div class="ir-bar"><i style="width:${Math.max(st.pct, 2)}%;animation-delay:${200 + i * 70}ms"></i></div></div>
+      <div class="ir-act">${here ? '<em>◆ You are here</em>' : `<button type="button" class="mini" data-fold="${i}"${state.q.status === 'match' ? ' disabled' : ''}>Fold here</button>`}
+        ${canMog ? `<button type="button" class="mini" data-mog="${it.id}">${worn ? 'Remove appearance' : 'Wear appearance'}</button>` : ''}</div></div>`;
+  }).join('');
+  const el = openModal(`<div class="insp-head"><div class="bigtile">${ico(it.icon)}</div><div><span class="eyebrow">Temporal Resonance</span><h3>${it.name}</h3>
+      <p>${it.kind} · ${soul ? `6D Soulbound · earned at Patch ${ERAS[it.earned].patch}` : `forged at Patch ${ERAS[it.origin].patch}, ${ERAS[it.origin].name}`}</p></div></div>
+    <div class="irows">${rows}</div>
+    <p class="insp-foot">${soul ? 'Memory is non-local. This belongs to the Soul, so no fold can separate you from it.' : 'One object, four coordinates. Its power never leaves the era that forged it. Its memory never leaves you.'}</p>`,
+    { cls: 'insp', rar: 'r-' + it.rarity, onClose: tourRender });
+  el.addEventListener('click', e => {
+    const f = e.target.closest('[data-fold]'), m = e.target.closest('[data-mog]');
+    if (f && !f.disabled) { closeModal(); fold(+f.dataset.fold); }
+    if (m) { const e2 = state.era; if (state.mog[e2] === m.dataset.mog) delete state.mog[e2]; else state.mog[e2] = m.dataset.mog;
+      renderDoll(); toast(state.mog[e2] ? `Appearance applied: ${it.name}. Its power stays at ${ERAS[it.origin].patch}.` : 'Appearance removed.', 'gold'); openInspector(id); }
+  });
+}
+
+/* ================= CROSS-PHASE QUEUE ================= */
+function renderQueue() {
+  const q = state.q, body = $('#qbody'), E = ERAS[state.era], chip = $('#qchip');
+  $('#queue').dataset.status = q.status;
+  if (q.status === 'idle') {
+    chip.hidden = true;
+    body.innerHTML = `<p class="q-lead">Queue into any other era from where you stand. You keep playing here until the match is ready.</p><div class="q-list">` +
+      ACTS.filter(a => a.era !== state.era).map(a => { const B = ERAS[a.era];
+        return `<button type="button" class="q-act" data-act="${a.era}" style="--nc:${B.accent};--ncrgb:${B.rgb}"><span class="q-ico">${ico(a.icon)}</span><span class="q-t"><b>${a.name}</b><small>Patch ${B.patch} · ${B.name}</small></span><span class="q-go">Queue</span></button>`; }).join('') + '</div>';
+    return;
+  }
+  const a = ACTS[q.act], B = ERAS[a.era];
+  chip.hidden = false; chip.classList.toggle('in-match', q.status === 'match');
+  if (q.status === 'match') {
+    const O = ERAS[q.origin];
+    $('#qchipT').textContent = `In match · ${B.patch} ${a.short}`;
+    body.innerHTML = `<div class="q-live"><span class="q-ico" style="--nc:${B.accent};--ncrgb:${B.rgb}">${ico(a.icon)}</span><div class="q-t"><small class="up" style="color:var(--gold)">Possessing</small><b>Patch ${B.patch} ${a.short} Vessel</b><span>${a.name} · ${a.place}</span></div></div>
+      <p class="q-lead" style="margin-top:10px">${q.origin === a.era ? 'You were already anchored here. No vessel was suspended.' : `Origin suspended: Patch ${O.patch} · ${O.zone} (${O.pos}). It will be exactly where you left it.`}</p>
+      <button type="button" class="btn gold" data-leave>${leaveLabel()}</button>`;
+    return;
+  }
+  const ready = q.status === 'ready';
+  body.innerHTML = `<div class="q-live"><div class="q-orbit"><i></i><i></i></div><div class="q-t"><small class="up">${ready ? 'Match found' : 'In superposition'}</small><b>${a.name}</b><span>Patch ${B.patch} · ${B.name}</span></div><span class="q-time" id="qTime">0:00</span></div>
+    <div class="q-bar"><b id="qBar"></b></div>
+    <p class="q-lead">${ready ? 'A match is waiting for your answer.' : `Your Soul is queued. Your Patch ${E.patch} vessel is untouched, so keep playing.`}</p>
+    ${ready ? '<button type="button" class="btn gold" data-open>View match</button>' : '<button type="button" class="btn" data-cancel>Leave queue</button>'}`;
+  tickQueue();
+}
+function leaveLabel() { const q = state.q, O = ERAS[q.origin]; return q.origin === ACTS[q.act].era ? 'Leave Match' : `Leave Match &amp; Snap Back to ${O.name}`; }
+function tickQueue() {
+  const q = state.q; if (q.status !== 'searching' && q.status !== 'ready') return;
+  const a = ACTS[q.act], el = Math.min(QUEUE_MS, performance.now() - q.t0), t = $('#qTime'), b = $('#qBar');
+  if (t) t.textContent = mmss(el); if (b) b.style.width = (el / QUEUE_MS * 100) + '%';
+  $('#qchipT').textContent = q.status === 'ready' ? `Match ready · ${ERAS[a.era].patch} ${a.short}` : `Queued · ${ERAS[a.era].patch} ${a.short} · ${mmss(el)}`;
+}
+function startQueue(act) {
+  const q = state.q; if (q.status !== 'idle') return;
+  q.status = 'searching'; q.act = act; q.t0 = performance.now();
+  const a = ACTS[act];
+  plog(`Queued for ${a.name} at ${ERAS[a.era].patch} from ${ERAS[state.era].patch}`);
+  toast(`Queued for ${a.name} · Patch ${ERAS[a.era].patch}. Keep playing.`);
+  q.timer = setInterval(() => {
+    tickQueue();
+    if (performance.now() - q.t0 >= QUEUE_MS) { clearInterval(q.timer); q.status = 'ready'; sync(); if (state.folding) q.pending = true; else showReady(); }
+  }, 100);
+  sync();
+}
+function cancelQueue() { const q = state.q; clearInterval(q.timer); q.status = 'idle'; q.pending = false; toast('Left the queue.'); sync(); }
+function showReady() {
+  const q = state.q; if (q.status !== 'ready') return;
+  const a = ACTS[q.act], B = ERAS[a.era], O = ERAS[state.era], same = a.era === state.era;
+  openModal(`<div class="rd-rings"><i></i><i></i><i></i></div>
+    <span class="eyebrow" style="color:var(--gold)">Cross-Phase Queue</span>
+    <h2 id="rdT">PHASE-SHIFT MATCH READY</h2>
+    <p class="rd-act">${a.name} · Patch ${B.patch} — ${B.name}</p>
+    <div class="rd-dia"><div class="rd-v sus" style="--nc:${O.accent};--ncrgb:${O.rgb}"><b>${O.patch}</b><span>${bare(O.name)} Vessel</span><em>${same ? 'Stays active' : 'Suspended in place'}</em></div>
+      <span class="rd-arrow"></span><div class="rd-v pos" style="--nc:${B.accent};--ncrgb:${B.rgb}"><b>${B.patch}</b><span>${a.short} Vessel</span><em>Possessed</em></div></div>
+    <p class="rd-desc">${same ? `You are already anchored at Patch ${B.patch}. No fold is needed; you will enter the match in this vessel.`
+      : `Your 6D Soul will temporarily possess your Patch ${B.patch} ${a.short} Vessel. Your ${bare(O.name)} world position will be suspended.`}</p>
+    <div class="rd-btns"><button type="button" class="btn gold big" data-focus data-accept>Accept · Fold Now</button><button type="button" class="btn big" data-decline>Decline</button></div>`,
+    { cls: 'ready-m', dismiss: false }).addEventListener('click', e => {
+      if (e.target.closest('[data-accept]')) { closeModal(); enterMatch(); }
+      else if (e.target.closest('[data-decline]')) declineMatch();
+    });
+  sync();
+}
+function declineMatch() { closeModal(); state.q.status = 'idle'; toast(`Match declined. You never left ${ERAS[state.era].name}.`); sync(); }
+function showMatchUI() {
+  const q = state.q, a = ACTS[q.act], B = ERAS[a.era], O = ERAS[q.origin];
+  const chip = (n, e, me) => `<span class="m-chip${me ? ' me' : ''}" style="--nc:${ERAS[e].accent};--ncrgb:${ERAS[e].rgb}"><i>${ERAS[e].patch}</i>${n}</span>`;
+  $('#mTitle').textContent = `${a.name} — ${a.place}`;
+  $('#mDesc').innerHTML = `Ruleset: Patch ${B.patch}. ` + (q.origin === a.era ? 'You entered from this same coordinate.' : `Your Patch ${O.patch} vessel is suspended at ${O.zone} (${O.pos}).`);
+  $('#mRos').innerHTML = a.arena
+    ? `<div class="m-team"><small>Your team</small>${chip('Vaelen', q.origin, true)}${chip('Kessra Wyn', 3)}${chip('Old Brannoc', 1)}</div>
+       <div class="m-team"><small>Opponents</small>${chip('Ilvaire', 1)}${chip('Thessaly Vane', 2)}${chip('Dunmar', 0)}</div>
+       <p>Home era shown beside each name. Six souls from four eras, one ruleset.</p>`
+    : `<div class="m-team"><small>Home eras</small>${a.mix.map((n, e) => chip('× ' + n, e, e === q.origin)).join('')}</div><p>${a.mix.reduce((x, y) => x + y)} souls from four eras, all possessing Patch ${B.patch} vessels.</p>`;
+  $('#mLeave').innerHTML = leaveLabel();
+  $('#match').hidden = false; q.mt0 = performance.now();
+  clearInterval(q.timer); q.timer = setInterval(() => { $('#mClock').textContent = mmss(performance.now() - q.mt0).padStart(5, '0'); }, 250);
+  $('#mClock').textContent = '00:00';
+}
+function enterMatch() {
+  const q = state.q, a = ACTS[q.act], B = ERAS[a.era], O = ERAS[state.era];
+  q.origin = state.era; q.status = 'match';
+  plog(`Possessed ${B.patch} ${a.short} Vessel · ${O.patch} suspended at ${O.zone}`);
+  const done = () => { toast(`Possessing your Patch ${B.patch} ${a.short} Vessel. ${a.place}.`, 'gold'); };
+  if (a.era !== state.era) fold(a.era, { kind: 'match', quiet: true, mid: showMatchUI, done,
+    lines: [`Suspending ${O.patch} Vessel at ${O.zone}…`, 'Folding laterally across 5D probability…', `Possessing ${B.patch} ${a.short} Vessel…`] });
+  else { showMatchUI(); done(); sync(); }
+}
+function leaveMatch() {
+  const q = state.q; if (q.status !== 'match' || state.folding) return;
+  const a = ACTS[q.act], B = ERAS[a.era], O = ERAS[q.origin];
+  const hide = () => { $('#match').hidden = true; clearInterval(q.timer); };
+  const done = () => { q.status = 'idle'; if (state.tour.on && state.tour.step === 3) state.tour.done4 = true;
+    toast(`Snapped back to ${O.name}. Position restored: ${O.zone} (${O.pos}).`, 'gold'); plog(`Snap back to ${O.patch} · position restored`); sync(); };
+  if (q.origin !== state.era) fold(q.origin, { kind: 'snap', quiet: true, mid: hide, done,
+    lines: [`Releasing ${B.patch} ${a.short} Vessel…`, 'Folding laterally across 5D probability…', `Resuming ${O.patch} Vessel at ${O.zone}…`] });
+  else { hide(); done(); }
+}
+$('#queue').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act != null) startQueue(+b.dataset.act);
+  else if ('cancel' in b.dataset) cancelQueue();
+  else if ('open' in b.dataset) showReady();
+  else if ('leave' in b.dataset) leaveMatch();
+});
+$('#mLeave').addEventListener('click', leaveMatch);
+$('#qchip').addEventListener('click', () => { if (state.q.status === 'ready') showReady(); else $('#queue').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+
+/* ================= GUIDED PITCH MODE ================= */
+let tourTarget = null;
+function setTarget(el, key) {
+  if (tourTarget && tourTarget !== el) tourTarget.classList.remove('tour-target');
+  tourTarget = el || null; if (!el) return;
+  el.classList.add('tour-target');
+  if (key !== state.tour.lastKey) {
+    state.tour.lastKey = key;
+    if (el.id === 'soul') scrollTo({ top: 0, behavior: 'smooth' });
+    else { const r = el.getBoundingClientRect(); if (r.top < $('#soul').offsetHeight + 12 || r.bottom > innerHeight - $('#tour').offsetHeight - 12) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }
+}
+function tourRender() {
+  const T = state.tour; if (!T.on) return;
+  const s = T.step, q = state.q, ok = '<span class="ok">✓</span> ';
+  let body = '', target = null, done = false, key = 's' + s;
+  if (s === 0) { done = true; target = $('#soul');
+    body = 'This bar is you: name, resonance, currencies, deeds. It is your <b>6D Soul</b>, and it will not reload, flicker or change for the rest of this demo. Right now it is projected into a Patch 3.3.5 vessel wielding the legendary axe <b>Oathrender</b>.'; }
+  if (s === 1) {
+    if (state.era === 0) { done = true; body = ok + 'Same Soul, different matter. You are now level 60 with a 51-point talent tree and reagents in your bag. The bar at the top never moved.'; }
+    else { target = $('.node[data-era="0"]'); body = 'Click <b>Patch 1.12 · Emberfall</b> on the Phase-Space Navigator. No logout, no character select. Watch the vessel swap its gear, stats, talents and action bar to that era\'s rules.'; }
+  }
+  if (s === 2) {
+    if (T.seen3) { done = true; body = ok + 'That is the whole trick. Power stays in the era that made it; progress stays with you. Fold forward to 11.0 later and the same axe becomes a Legacy Relic: appearance only.'; }
+    else if (state.era >= 2) { target = $('.node[data-era="0"]'); key += 'n'; body = 'Oathrender is only dormant <b>before</b> its own era. Fold back to <b>Patch 1.12</b> to find it in the Era Vault.'; }
+    else { target = itemEl.oathrender; body = 'Find <b>Oathrender</b> in the <b>Era Vault</b> and hover it, or click it for its Temporal Resonance. It has not been forged yet at this coordinate, so it cannot unbalance this era. It is not gone either.'; }
+  }
+  if (s === 3) {
+    key += q.status;
+    if (T.done4 && q.status === 'idle') { done = true; body = ok + 'Back exactly where you were, position restored. One identity, every era, nothing fragmented. <b>That is Chrono-Soul.</b>'; }
+    else if (q.status === 'idle') {
+      if (state.era === 1) { target = $('.node[data-era="0"]'); key += 'n'; body = 'You are already standing in 2.4.3. Fold to another era first; the point is to queue from somewhere else.'; }
+      else { target = $('.q-act[data-act="1"]'); body = 'From right here, queue for the <b>3v3 Arena at Patch 2.4.3</b> in the Cross-Phase Queue. Then keep browsing while you wait.'; }
+    }
+    else if (q.status === 'searching') { target = $('#queue'); body = 'Queued. Nothing about this session changed: same vessel, same bags, same place. Your Soul is waiting in two eras at once.'; }
+    else if (q.status === 'ready') { body = 'Match found. <b>Accept</b> the phase-shift.'; }
+    else { target = $('#mLeave'); body = 'You are now possessing your 2.4.3 arena vessel, with the same Soul bar above. When you are ready, press <b>Leave Match &amp; Snap Back</b>.'; }
+  }
+  $('#tourBody').innerHTML = body;
+  $$('#tourSteps li').forEach((li, i) => { li.classList.toggle('cur', i === s); li.classList.toggle('ok', i < s || (i === s && done && s === 3)); });
+  $('#tourBack').hidden = s === 0;
+  const nx = $('#tourNext'); nx.textContent = s === 3 ? (done ? 'Finish' : 'Skip') : (done ? 'Next' : 'Skip'); nx.classList.toggle('cyan', done);
+  setTarget(target, key);
+}
+function resetDemo() {
+  const q = state.q; clearInterval(q.timer); closeModal();
+  Object.assign(q, { status: 'idle', act: null, origin: null, pending: false });
+  $('#match').hidden = true; flightGen++; fly.replaceChildren();
+  state.era = 2; for (const id in itemEl) itemEl[id].style.visibility = '';
+  applyEra(true);
+}
+function tourStart() {
+  if (state.folding) return;
+  Object.assign(state.tour, { on: true, step: 0, seen3: false, done4: false, lastKey: '' });
+  if (state.era !== 2 || state.q.status !== 'idle') resetDemo();
+  $('#tourIdle').hidden = true; $('#tourLive').hidden = false; sync();
+}
+function tourEnd() { state.tour.on = false; setTarget(null); $('#tourIdle').hidden = false; $('#tourLive').hidden = true; }
+$('#tourStart').addEventListener('click', tourStart);
+$('#tourExit').addEventListener('click', tourEnd);
+$('#tourBack').addEventListener('click', () => { if (state.tour.step > 0) { state.tour.step--; tourRender(); } });
+$('#tourNext').addEventListener('click', () => {
+  const T = state.tour;
+  if (T.step === 3) { tourEnd(); if (T.done4) toast('Tour complete. Everything stays interactive, so keep folding.', 'gold'); return; }
+  T.step++; tourRender();
+});
+
+/* ================= MOTION PREFERENCE ================= */
+function applyMotion() {
+  document.documentElement.classList.toggle('calm', calm());
+  const b = $('#motionBtn'); b.hidden = !REDUCE.matches;
+  b.textContent = fullMotion ? 'Motion: full' : 'Motion: reduced'; b.setAttribute('aria-pressed', fullMotion);
+}
+$('#motionBtn').addEventListener('click', () => {
+  fullMotion = !fullMotion; store.set('cs-motion', fullMotion ? 'full' : 'os'); applyMotion(); hideTip();
+  if (fullMotion) requestAnimationFrame(frame);
+  toast(fullMotion ? 'Full motion on. Fold to another era to see it.' : 'Reduced motion restored.');
+});
+
+/* ================= INTROSPECTION ================= */
+$('#introBtn').addEventListener('click', () => {
+  state.introspect = !state.introspect;
+  document.body.classList.toggle('introspect', state.introspect);
+  $('#introBtn').setAttribute('aria-pressed', state.introspect);
+  toast(state.introspect ? 'Introspection on. The interface will explain itself.' : 'Introspection off.');
+});
+
+/* ================= SYNC (after any state change) ================= */
+function sync() {
+  const inMatch = state.q.status === 'match';
+  $$('.node').forEach(n => { const i = +n.dataset.era; n.classList.toggle('locked', inMatch); n.classList.toggle('sus', inMatch && i === state.q.origin && i !== state.era);
+    if (inMatch && i === state.q.origin && i !== state.era) n.querySelector('em').textContent = '❙❙ Suspended'; else n.querySelector('em').textContent = i === state.era ? '◆ Anchored' : 'Fold here'; });
+  renderQueue(); tourRender();
+}
+
+/* ================= BACKGROUND: phase-space particles ================= */
+const cv = $('#bg'), cx = cv.getContext('2d');
+let W = 0, H = 0, parts = [], warp = 0, warpT = 0, warpDir = 1, eraRGB = '159,216,255';
+function sizeBg() {
+  const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+  const n = Math.round(Math.min(150, W * H / 10500));
+  parts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, z: .2 + Math.random() * .8, p: Math.random() * 6.28, c: Math.random() }));
+}
+function frame(t) {
+  cx.clearRect(0, 0, W, H); warp += (warpT - warp) * .09;
+  for (const p of parts) {
+    const sp = .05 + .2 * p.z, vx = -sp * .6 + warpDir * warp * 30 * p.z, vy = -sp * .35, px = p.x, py = p.y;
+    p.x += vx; p.y += vy;
+    let wrapped = false;
+    if (p.x < -4) { p.x = W + 4; wrapped = true; } else if (p.x > W + 4) { p.x = -4; wrapped = true; }
+    if (p.y < -4) { p.y = H + 4; wrapped = true; }
+    const a = (.22 + .55 * p.z) * (.6 + .4 * Math.sin(t * .0012 + p.p));
+    const col = p.c < .58 ? '0,240,255' : p.c < .86 ? '212,175,55' : eraRGB;
+    if (warp > .04 && !wrapped) { cx.strokeStyle = `rgba(${col},${a})`; cx.lineWidth = .6 + p.z; cx.beginPath(); cx.moveTo(px - vx * 1.5, py); cx.lineTo(p.x, p.y); cx.stroke(); }
+    else { cx.fillStyle = `rgba(${col},${a})`; cx.beginPath(); cx.arc(p.x, p.y, .5 + 1.1 * p.z, 0, 6.283); cx.fill(); }
+  }
+  if (!calm() && !document.hidden) requestAnimationFrame(frame);
+}
+addEventListener('resize', sizeBg);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !calm()) requestAnimationFrame(frame); });
+
+/* ================= BOOT ================= */
+new ResizeObserver(() => document.documentElement.style.setProperty('--hh', $('#soul').offsetHeight + 'px')).observe($('#soul'));
+setInterval(() => { $('#sessClock').textContent = clock(performance.now() - t0); }, 1000);
+applyMotion(); sizeBg(); requestAnimationFrame(frame);
+applyEra(true); sync();
+plog('Soul anchored · Patch 3.3.5 · session start');
+})();
+</script>
+</body>
+</html>
